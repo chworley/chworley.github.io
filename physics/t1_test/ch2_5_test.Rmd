@@ -1,0 +1,366 @@
+---
+output: pdf_document
+geometry: margin=1in
+fontsize: 12pt
+header-includes:
+  - \usepackage{tikz}
+  - \usetikzlibrary{arrows.meta}
+params:
+  key: false
+---
+
+
+# QUESTION 15 has the bumper cars go through each other! This should be fixed.
+
+
+```{r setup, include=FALSE}
+# Student version: knit normally.
+# Answer key: rmarkdown::render("ch2_5_test.Rmd", params = list(key = TRUE),
+#                               output_file = "ch2_5_test_key.pdf")
+key <- function(ans) if (isTRUE(params$key)) paste0("  **[", ans, "]**") else ""
+ans <- function(a, work = "") {
+  if (isTRUE(params$key)) paste0("**", a, "**", if (work != "") paste0(" (", work, ")"))
+  else ""
+}
+```
+
+Name: \underline{\hspace{6cm}} \hfill Score: \underline{\hspace{1.5cm}} / 100
+
+# Chapters 2--5 Test
+
+\begin{center}
+\fbox{\begin{minipage}{0.94\textwidth}
+\small\vspace{4pt}\setlength{\topsep}{1pt}\setlength{\partopsep}{0pt}
+\setlength{\parskip}{0pt}
+{\large \textbf{Reference information}}
+
+\smallskip
+\textbf{Units:} distance in m, time in s, velocity in m/s, acceleration in m/s\textsuperscript{2}, force in newtons (N), mass in kg.
+
+\smallskip
+\textbf{Motion}
+\vspace{-4pt}\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\item Speed = distance $\div$ time.
+\item Acceleration = change in velocity $\div$ time, so change in velocity = acceleration $\times$ time.
+\item With steady acceleration, average velocity is halfway between the starting and ending velocities: add them and divide by 2. Then distance = average velocity $\times$ time.
+\item You speed up when velocity and acceleration point the same way. You slow down when they point opposite ways.
+\item Relative velocity: velocity relative to the ground = velocity relative to the air (or water) + velocity of the air (or water).
+\end{itemize}
+
+\smallskip
+\textbf{Gravity and free fall on Earth}
+\vspace{-4pt}\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\item On Earth, the acceleration due to gravity is 10 m/s\textsuperscript{2}, so weight = mass $\times$ 10 N/kg.
+\item In free fall, acceleration is 10 m/s\textsuperscript{2} downward, so velocity changes by 10 m/s every second. Dropped from rest, speed = 10 $\times$ time. Thrown up, a ball loses 10 m/s each second.
+\end{itemize}
+
+\smallskip
+\textbf{Graphs}
+\vspace{-4pt}\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\item Position-time graph: slope = velocity. A flat line means at rest, and a downward slope means moving in the negative direction.
+\item Velocity-time graph: slope = acceleration, and the area under the graph = distance.
+\end{itemize}
+
+\smallskip
+\textbf{Forces and Newton's laws}
+\vspace{-4pt}\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\item First law: with zero net force, an object keeps its velocity. Equilibrium means net force = 0 (static: at rest; dynamic: constant velocity).
+\item Second law: acceleration = net force $\div$ mass, or $a = F_{\text{net}} \div m$.
+\item Third law: when A pushes on B, B pushes on A with a force of the same size in the opposite direction. The two forces act on \emph{different} objects.
+\end{itemize}
+
+\smallskip
+\textbf{Vectors}
+\vspace{-4pt}\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\item Same direction, add. Opposite directions, subtract. At right angles, $c^2 = a^2 + b^2$.
+\item On a grid, count grid spaces along the edges and use the scale bar.
+\item Any vector can be split into a horizontal and a vertical part. On a ramp, split the weight into a part along the ramp and a part into the ramp. The normal force balances the part into the ramp.
+\item Hanging objects: the upward parts of the rope tensions add up to the weight.
+\end{itemize}
+\vspace{2pt}
+\end{minipage}}
+\end{center}
+
+\newpage
+
+## Part 1: Choose the best choice (3 points each)
+
+1. A hammer hits a nail with a force of 50 N. How hard does the nail push on the hammer? `r key("C")`
+
+    A) 0 N
+    B) 25 N
+    C) 50 N
+    D) 100 N
+
+\vfill
+
+2. A tablecloth is yanked quickly out from under a set of dishes, and the dishes stay where they are. Which law best explains this? `r key("A")`
+
+    A) Newton's first law (inertia)
+    B) Newton's second law (F = ma)
+    C) Newton's third law (action-reaction)
+    D) None of Newton's laws
+
+\vfill
+
+3. A 4 kg cart has a net force of 12 N on it. What is its acceleration? `r key("B")`
+
+    A) 0.33 m/s^2^
+    B) 3 m/s^2^
+    C) 8 m/s^2^
+    D) 48 m/s^2^
+
+\vfill
+
+4. What is the weight of a 6 kg backpack on Earth? `r key("D")`
+
+    A) 0.6 N
+    B) 6 N
+    C) 16 N
+    D) 60 N
+
+\newpage
+
+5. A sled slides across level snow at a constant velocity while a horizontal rope pulls it with a force of 45 N. What is the friction force on the sled? `r key("C")`
+
+    A) 0 N
+    B) 15 N
+    C) 45 N
+    D) 90 N
+
+\vfill
+
+6. On Earth, a rock is dropped from rest. How far has it fallen after 3 s of free fall? `r key("D")`
+
+    A) 9 m
+    B) 15 m
+    C) 30 m
+    D) 45 m
+
+\vfill
+
+7. On a distant planet, the acceleration of free fall is 6 m/s^2^. A rock is dropped from rest there. How fast is it moving after 5 s? `r key("D")`
+
+    A) 1.2 m/s
+    B) 6 m/s
+    C) 11 m/s
+    D) 30 m/s
+
+\newpage
+
+8. An apple falls from a tree. The action force is "Earth pulls down on the apple." What is the reaction force? `r key("A")`
+
+    A) The apple pulls up on Earth.
+    B) The ground pushes up on the apple.
+    C) Air pushes up on the apple.
+    D) The tree pulls up on the apple.
+
+\vfill
+
+9. A 200 N box sits still on the ramp shown. The normal force points straight out of the ramp's surface and keeps the box from moving into the ramp. How big is the normal force on the box? `r key("B")`
+
+    \begin{center}
+    \begin{tikzpicture}[scale=0.42]
+      \fill[gray!12] (-6.7,4.4) -- (8.5,-7.0) -- (-6.7,-7.0) -- cycle;
+      \draw[thick] (-6.7,4.4) -- (8.5,-7.0) -- (-6.7,-7.0) -- cycle;
+      \begin{scope}[rotate=-36.87]
+        \draw[gray!45] (-1,-5) grid (5,1);
+        \draw[thick, fill=white] (-0.75,-0.5) rectangle (0.75,0.5);
+      \end{scope}
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (0,-5);
+      \node[left, align=right] at (-0.1,-4.4) {\textbf{weight}\\\textbf{200 N}};
+      \draw[thick] (5,3) -- (6,3); \draw[thick] (5,2.75) -- (5,3.25); \draw[thick] (6,2.75) -- (6,3.25);
+      \node[right] at (6.1,3) {= 40 N};
+    \end{tikzpicture}
+    \end{center}
+
+    A) 120 N
+    B) 160 N
+    C) 200 N
+    D) 240 N
+
+\vfill
+
+10. A sign hangs from two ropes in a V. In each rope, the tension has a vertical component of 60 N and a horizontal component of 80 N. What is the tension in each rope? `r key("C")`
+
+    A) 20 N
+    B) 70 N
+    C) 100 N
+    D) 140 N
+
+\newpage
+
+## Part 2: Free response (70 points)
+
+Each lettered part is worth 3 points.
+
+11. A person pushes an 8 kg crate across a floor. The diagram shows every force on the crate. Each grid space stands for 20 N.
+
+    \begin{center}
+    \begin{tikzpicture}[scale=0.38]
+      \draw[gray!45] (-6,-5) grid (6,5);
+      \draw[thick, fill=white] (-0.4,-0.4) rectangle (0.4,0.4);
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (5,0) node[right] {\textbf{push}};
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (-3,0) node[left] {\textbf{friction}};
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (0,4) node[above] {\textbf{support}};
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (0,-4) node[below] {\textbf{weight}};
+      \fill (0,0) circle (0.22);
+      \draw[thick] (7,4.5) -- (8,4.5); \draw[thick] (7,4.25) -- (7,4.75); \draw[thick] (8,4.25) -- (8,4.75); \node[right] at (8.1,4.5) {= 20 N};
+    \draw[-{Stealth[length=6pt]}, thick] (10.0,3) -- (8.8,3) node[left] {left};
+      \draw[-{Stealth[length=6pt]}, thick] (10.4,3) -- (11.6,3) node[right] {right};
+    \end{tikzpicture}
+    \end{center}
+
+    a) Net force on the crate (size and direction, left or right): `r ans("40 N right", "100 N - 60 N")`
+
+    \vfill
+
+    b) Acceleration of the crate (size and direction, left or right): `r ans("5 m/s^2^ right", "40 N / 8 kg; same direction as the net force")`
+
+    \vfill
+
+    c) The crate starts from rest. Velocity after 2 s (speed and direction, left or right): `r ans("10 m/s right", "5 m/s^2^ x 2 s")`
+
+    \vfill
+
+    d) Later, the friction stays the same. How hard must the person push to keep the crate moving at a constant velocity? `r ans("60 N", "the push must balance friction (3 grid spaces)")`
+
+    \vfill
+
+
+\newpage
+
+12. On Earth, a ball is thrown straight up with a speed of 40 m/s. Ignore air resistance.
+
+    a) Time to reach the top: `r ans("4 s", "loses 10 m/s each second; 40 / 10")`
+
+    \vfill
+
+    b) Speed at the top: `r ans("0 m/s")`
+
+    \vfill
+
+    c) Velocity 7 s after it is thrown (speed and direction, up or down): `r ans("30 m/s downward", "40 - 70 = -30")`
+
+    \vfill
+
+    d) How high does the ball rise before it starts to fall? `r ans("80 m", "average speed on the way up = 20 m/s; 20 m/s x 4 s")`
+
+    \vfill
+
+
+\newpage
+
+13. A car drives East along a straight road. The graph shows its velocity. Positive velocity means moving East.
+
+    \begin{center}
+    \begin{tikzpicture}[x=0.55cm, y=0.32cm]
+      \draw[gray!45] (0,0) grid[xstep=1, ystep=2] (18,12);
+      \draw[thick] (0,0) rectangle (18,12);
+      \draw[thick] (0,0) -- (18,0);
+      \foreach \t in {0,2,4,6,8,10,12,14,16,18} \node[below] at (\t,0) {\small \t};
+      \foreach \v in {0,2,4,6,8,10,12} \node[left] at (0,\v) {\small \v};
+      \node[below=0.5cm] at (9.0,0) {time (s)};
+      \node[rotate=90] at (-1.6,6.0) {velocity (m/s)};
+      \draw[line width=1.6pt] (0,0) -- (5,10) -- (12,10) -- (17,0);
+      \fill (0,0) circle (3pt); \fill (5,10) circle (3pt); \fill (12,10) circle (3pt); \fill (17,0) circle (3pt);
+    \end{tikzpicture}
+    \end{center}
+
+    a) Acceleration from t = 0 s to t = 5 s (size and direction, East or West): `r ans("2 m/s^2^ East", "10 / 5; speeding up while moving East")`
+
+    \vfill
+
+    b) Distance traveled from t = 5 s to t = 12 s: `r ans("70 m", "10 m/s x 7 s")`
+
+    \vfill
+
+    c) Acceleration from t = 12 s to t = 17 s (size and direction, East or West): `r ans("2 m/s^2^ West", "10 / 5; slowing down while moving East")`
+
+    \vfill
+
+    d) Velocity at t = 14 s (speed and direction, East or West): `r ans("6 m/s East", "read the graph at t = 14 s; still moving East")`
+
+    \vfill
+
+
+\newpage
+
+14. On Earth, a 1.2 kg cart sits on a level, frictionless table. A string tied to the cart runs over a pulley at the edge of the table to a 0.8 kg hanger. The cart-hanger system starts from rest and is released. Assume the table is long enough, and the hanger starts high enough above the floor, that the system keeps speeding up the whole time.
+
+    \begin{center}
+    \begin{tikzpicture}[scale=0.8]
+      \fill[gray!25] (0,-0.35) rectangle (6,0); \draw[thick] (0,0) -- (6,0) -- (6,-0.35) -- (0,-0.35);
+      \draw[thick] (5.8,0) -- (6.25,0.45);
+      \draw[thick, fill=white] (6.25,0.45) circle (0.25);
+      \fill (6.25,0.45) circle (1.5pt);
+      \draw[thick, fill=gray!12] (1.2,0.2) rectangle (3.0,0.9);
+      \draw[thick, fill=white] (1.6,0.12) circle (0.12); \draw[thick, fill=white] (2.6,0.12) circle (0.12);
+      \node at (2.1,0.55) {\small cart};
+      \draw (3.0,0.7) -- (6.25,0.7);
+      \draw (6.5,0.45) -- (6.5,-1.5);
+      \draw[thick, fill=gray!12] (6.2,-2.1) rectangle (6.8,-1.5);
+      \node[right] at (6.85,-1.8) {\small hanger};
+    \end{tikzpicture}
+    \end{center}
+
+    a) Weight of the hanger: `r ans("8 N", "0.8 kg x 10 N/kg")`
+
+    \vfill
+
+    b) Total mass that the hanger's weight must accelerate (the mass of the system): `r ans("2 kg", "1.2 kg + 0.8 kg")`
+
+    \vfill
+
+    c) Acceleration of the system: `r ans("4 m/s^2^", "8 N / 2 kg")`
+
+    \vfill
+
+    d) Speed of the system after 3 s: `r ans("12 m/s", "4 m/s^2^ x 3 s")`
+
+    \vfill
+
+
+\newpage
+
+15. Bumper car A (300 kg, with its rider) moves East at 4 m/s and bumps into bumper car B (200 kg, with its rider), which is at rest. The rubber bumpers squish, so the bump lasts 0.5 s. During the bump, each car pushes on the other with a force of 600 N.
+
+    a) Acceleration of car B during the bump (size and direction, East or West): `r ans("3 m/s^2^ East", "600 N / 200 kg; A pushes B forward")`
+
+    \vfill
+
+    b) Acceleration of car A during the bump (size and direction, East or West): `r ans("2 m/s^2^ West", "600 N / 300 kg; B pushes A backward")`
+
+    \vfill
+
+    c) Velocity of car B when the bump ends (speed and direction, East or West): `r ans("1.5 m/s East", "0 + 3 x 0.5")`
+
+    \vfill
+
+    d) Velocity of car A when the bump ends (speed and direction, East or West): `r ans("3 m/s East", "4 - 2 x 0.5; slowed down but still moving East")`
+
+    \vfill
+
+
+\newpage
+
+16. A motorboat moves at 8 m/s relative to the water. The river's current flows at 6 m/s relative to the shore.
+
+    a) The boat heads downstream (the same direction as the current). Velocity of the boat relative to the shore (speed and direction, upstream or downstream): `r ans("14 m/s downstream", "8 + 6")`
+
+    \vfill
+
+    b) The boat heads upstream (opposite the current). Velocity of the boat relative to the shore (speed and direction, upstream or downstream): `r ans("2 m/s upstream", "8 - 6; 8 m/s beats 6 m/s")`
+
+    \vfill
+
+    c) The boat points straight across the river, at a right angle to the current. Speed of the boat relative to the shore: `r ans("10 m/s", "6-8-10 right triangle")`
+
+    \vfill
+
+
+17. *(1 point)* Describe one idea your group is considering for the egg drop. Does it make the egg land at a lower speed, extend the collision time to reduce the force of collision, or both? (Any thoughtful answer earns the point.) `r ans("any reasonable idea with a matching explanation")`
+
+\vspace{3cm}
+
+\newpage

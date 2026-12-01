@@ -1,0 +1,18 @@
+\documentclass[border=4pt]{standalone}
+\usepackage{tikz}
+\begin{document}
+% 20x20 coordinate grid, -10 to 10, bolder lines at -10, -5, 5, 10
+\begin{tikzpicture}[scale=0.4]
+\draw[gray!50, line width=0.3pt] (-5,-5) grid (15,15);
+\foreach \t in {-5,5,10,15} {
+  \draw[gray!90!black, line width=0.8pt] (\t,-5) -- (\t,15);
+  \draw[gray!90!black, line width=0.8pt] (-5,\t) -- (15,\t);
+}
+\draw[thick,<->] (-5.6,0) -- (15.6,0);
+\draw[thick,<->] (0,-5.6) -- (0,15.6);
+\foreach \t in {-5,5,10,15} {
+  \node[below, font=\tiny, fill=white, inner sep=1pt] at (\t,-0.15) {$\t$};
+  \node[left, font=\tiny, fill=white, inner sep=1pt] at (-0.15,\t) {$\t$};
+}
+\end{tikzpicture}
+\end{document}

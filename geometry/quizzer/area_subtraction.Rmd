@@ -1,0 +1,68 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup ---------------------------------------------------------
+## A lattice triangle whose bounding rectangle has one vertex at a corner and
+## the other two on the far sides, so the area is the rectangle minus three
+## right triangles. Built in a standard position, then flipped/turned and moved.
+
+pick <- function(x) x[sample.int(length(x), 1L)]
+pickl <- function(x) x[[sample.int(length(x), 1L)]]   # one element of a list
+num_text <- function(x) if (x == round(x)) as.character(x) else sprintf("%.1f", x)
+
+repeat {
+  W <- pick(4:8); H <- pick(4:8)
+  a <- pick(1:(H - 1)); b <- pick(1:(W - 1))
+  T1 <- b * (H - a) / 2; T2 <- (W - b) * H / 2; T3 <- a * W / 2
+  area <- W * H - T1 - T2 - T3
+  if (area >= 4) break
+}
+pts <- rbind(c(0, a), c(b, H), c(W, 0))
+## one of the 8 flips/turns of the square, then a shift
+f <- pick(1:8)
+flip <- function(p) switch(f, p, c(-p[1], p[2]), c(p[1], -p[2]), -p, rev(p), c(-p[2], p[1]), c(p[2], -p[1]), -rev(p))
+q <- t(apply(pts, 1, flip))
+q[, 1] <- q[, 1] - min(q[, 1]) + pick(-3:3)
+q[, 2] <- q[, 2] - min(q[, 2]) + pick(-3:3)
+q <- q[sample.int(3L), ]       # random order of the vertices
+labs <- pickl(list(c("A", "B", "C"), c("E", "W", "S"), c("P", "Q", "R"), c("D", "E", "F")))
+pt <- function(i) paste0(labs[i], " = (", q[i, 1], ", ", q[i, 2], ")")
+bw <- diff(range(q[, 1])); bh <- diff(range(q[, 2]))
+tris <- sort(c(T1, T2, T3))
+```
+
+Question
+========
+
+Find the area of the triangle with vertices $`r pt(1)`$, $`r pt(2)`$, and $`r pt(3)`$.
+
+```{r, echo = FALSE, fig.dim = c(4, 4)}
+par(mar = c(2, 2, 0.5, 0.5))
+xr <- range(q[, 1]) + c(-1, 1); yr <- range(q[, 2]) + c(-1, 1)
+plot(NA, xlim = xr, ylim = yr, asp = 1, xlab = "", ylab = "", las = 1, cex.axis = 0.8)
+abline(v = seq(xr[1], xr[2]), h = seq(yr[1], yr[2]), col = "grey85")
+if (xr[1] <= 0 && xr[2] >= 0) abline(v = 0, col = "grey40")
+if (yr[1] <= 0 && yr[2] >= 0) abline(h = 0, col = "grey40")
+polygon(q[, 1], q[, 2], border = "#2f5fb3", lwd = 2.5, col = adjustcolor("#2f5fb3", 0.12))
+points(q[, 1], q[, 2], pch = 19, col = "#2f5fb3")
+cen <- colMeans(q)
+for (i in 1:3) {
+  dirv <- q[i, ] - cen; dirv <- dirv / sqrt(sum(dirv^2))
+  text(q[i, 1] + 0.45 * dirv[1], q[i, 2] + 0.45 * dirv[2], labs[i], font = 2)
+}
+```
+\
+
+Solution
+========
+
+Draw the smallest rectangle with horizontal and vertical sides that holds the triangle. It is $`r bw`$ by $`r bh`$, with area $`r bw * bh`$.
+
+One vertex of the triangle is a corner of the rectangle, and the other two lie on its sides. The parts of the rectangle outside the triangle are three right triangles, with areas $`r num_text(tris[1])`$, $`r num_text(tris[2])`$, and $`r num_text(tris[3])`$ (each is half of its legs multiplied).
+
+So the triangle's area is $`r bw * bh` - `r num_text(tris[1])` - `r num_text(tris[2])` - `r num_text(tris[3])` = `r num_text(area)`$.
+
+Meta-information
+================
+extype: num
+exsolution: `r area`
+extol: 0
+exname: Area by subtraction

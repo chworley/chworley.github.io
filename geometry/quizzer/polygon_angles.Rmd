@@ -1,0 +1,77 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup ---------------------------------------------------------
+## Regular polygon angles: one interior angle, one exterior (turning) angle,
+## the number of sides from an angle, or the interior angle sum.
+## Every n below divides 360, so every answer is a whole number.
+
+pick <- function(x) x[sample.int(length(x), 1L)]
+
+kind <- pick(c("interior", "exterior", "turn", "n_from_interior", "n_from_exterior", "sum"))
+n <- pick(c(3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40))
+if (kind == "sum") n <- pick(5:20)
+ext <- 360 / n
+int <- 180 - ext
+total <- 180 * (n - 2)
+
+regular_name <- function(n) {
+  nm <- c("3" = "an equilateral triangle", "4" = "a square", "5" = "a regular pentagon",
+          "6" = "a regular hexagon", "8" = "a regular octagon", "9" = "a regular nonagon",
+          "10" = "a regular decagon", "12" = "a regular dodecagon")
+  if (as.character(n) %in% names(nm)) nm[[as.character(n)]] else paste0("a regular ", n, "-sided polygon")
+}
+plain_name <- function(n) {
+  nm <- c("5" = "pentagon", "6" = "hexagon", "7" = "heptagon", "8" = "octagon", "9" = "nonagon",
+          "10" = "decagon", "12" = "dodecagon")
+  if (as.character(n) %in% names(nm)) paste0("a ", nm[[as.character(n)]], " (", n, " sides)")
+  else paste0("a polygon with ", n, " sides")
+}
+who <- pick(c("Pearl", "Noah", "Ryan", "Henry", "Addison", "Linnea", "Karuna", "Riley"))
+
+question <- switch(kind,
+  interior = paste0("Find the measure of one interior angle of ", regular_name(n), "."),
+  exterior = paste0("Find the measure of one exterior angle of ", regular_name(n), "."),
+  turn = paste0(who, " walks around a path shaped like ", regular_name(n),
+    ". How many degrees does ", who, " turn at each corner?"),
+  n_from_interior = paste0("Each interior angle of a regular polygon measures $", int,
+    "^\\circ$. How many sides does the polygon have?"),
+  n_from_exterior = paste0("Each exterior angle of a regular polygon measures $", ext,
+    "^\\circ$. How many sides does the polygon have?"),
+  sum = paste0("Find the sum of the interior angles of ", plain_name(n), "."))
+
+ans <- switch(kind, interior = int, exterior = ext, turn = ext,
+  n_from_interior = n, n_from_exterior = n, sum = total)
+
+solution <- switch(kind,
+  interior = paste0("By the Sentry Theorem, the exterior angles add up to $360^\\circ$, so each one is ",
+    "$\\frac{360^\\circ}{", n, "} = ", ext, "^\\circ$. Each interior angle is supplementary to an exterior angle: ",
+    "$180^\\circ - ", ext, "^\\circ = ", int, "^\\circ$."),
+  exterior = paste0("By the Sentry Theorem, the exterior angles of any polygon add up to $360^\\circ$. ",
+    "In a regular polygon they are all equal, so each one is $\\frac{360^\\circ}{", n, "} = ", ext, "^\\circ$."),
+  turn = paste0("The turn at each corner is an exterior angle. A full trip around turns $360^\\circ$ in all ",
+    "(the Sentry Theorem), split equally among ", n, " corners: $\\frac{360^\\circ}{", n, "} = ", ext, "^\\circ$."),
+  n_from_interior = paste0("Each exterior angle is $180^\\circ - ", int, "^\\circ = ", ext, "^\\circ$. ",
+    "The exterior angles add up to $360^\\circ$, so there are $\\frac{360^\\circ}{", ext, "^\\circ} = ", n, "$ of them, ",
+    "and $", n, "$ sides."),
+  n_from_exterior = paste0("The exterior angles add up to $360^\\circ$, so there are $\\frac{360^\\circ}{", ext,
+    "^\\circ} = ", n, "$ of them, and $", n, "$ sides."),
+  sum = paste0("Drawing every diagonal from one vertex cuts the polygon into $", n, " - 2 = ", n - 2,
+    "$ triangles, each with angles adding up to $180^\\circ$. So the sum is $", n - 2,
+    " \\cdot 180^\\circ = ", total, "^\\circ$."))
+```
+
+Question
+========
+
+`r question`
+
+Solution
+========
+
+`r solution`
+
+Meta-information
+================
+extype: num
+exsolution: `r ans`
+extol: 0
+exname: Regular polygon angles

@@ -1,0 +1,103 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup ---------------------------------------------------------
+## Three lattice points on a circle with a whole-number center, so the
+## circumcenter has integer coordinates. Radius^2 is 25, 50, 65, or 100.
+
+pick <- function(x) x[sample.int(length(x), 1L)]
+pickl <- function(x) x[[sample.int(length(x), 1L)]]   # one element of a list
+gcd <- function(a, b) if (b == 0) abs(a) else gcd(b, a %% b)
+
+## a fraction num/den as LaTeX, reduced
+frac <- function(num, den) {
+  if (den < 0) { num <- -num; den <- -den }
+  g <- gcd(abs(num), den); num <- num / g; den <- den / g
+  if (den == 1) return(as.character(num))
+  paste0(if (num < 0) "-" else "", "\\frac{", abs(num), "}{", den, "}")
+}
+## "x - 3", "x + \frac{1}{2}", or "x" for var minus (num/den)
+shift <- function(var, num, den) {
+  if (num == 0) return(var)
+  if (num * den > 0) paste0(var, " - ", frac(abs(num), abs(den))) else paste0(var, " + ", frac(abs(num), abs(den)))
+}
+## all lattice points on the circle x^2 + y^2 = r2
+circle_pts <- function(r2) {
+  r <- floor(sqrt(r2)); out <- NULL
+  for (x in -r:r) {
+    y <- round(sqrt(r2 - x^2))
+    if (y^2 == r2 - x^2) out <- rbind(out, c(x, y), if (y != 0) c(x, -y))
+  }
+  out
+}
+
+r2 <- pick(c(25, 50, 65, 100))
+P <- circle_pts(r2)
+h <- pick(-4:4); k <- pick(-4:4)
+repeat {   # three points, not too close to a straight line
+  tri <- P[sample.int(nrow(P), 3L), ]
+  area2 <- abs((tri[2, 1] - tri[1, 1]) * (tri[3, 2] - tri[1, 2]) - (tri[3, 1] - tri[1, 1]) * (tri[2, 2] - tri[1, 2]))
+  if (area2 >= r2 %/% 2) break
+}
+V <- sweep(tri, 2, c(h, k), "+")
+labs <- pickl(list(c("A", "B", "C"), c("J", "K", "L"), c("P", "Q", "R"), c("M", "A", "C")))
+pt <- function(i) paste0(labs[i], " = (", V[i, 1], ", ", V[i, 2], ")")
+
+phrasing <- pick(c("circumcenter", "equidistant"))
+question <- if (phrasing == "circumcenter") {
+  paste0("Find the circumcenter of the triangle with vertices $", pt(1), "$, $", pt(2), "$, and $", pt(3), "$.")
+} else {
+  paste0("Find coordinates for the point that is equidistant from $", pt(1), "$, $", pt(2), "$, and $", pt(3),
+    "$. (This point is the circumcenter of triangle $", paste(labs, collapse = ""), "$.)")
+}
+
+## the perpendicular bisector of side i-j, as a sentence for the solution
+bisector <- function(i, j) {
+  dx <- V[j, 1] - V[i, 1]; dy <- V[j, 2] - V[i, 2]
+  sx <- V[i, 1] + V[j, 1]; sy <- V[i, 2] + V[j, 2]   # midpoint = (sx/2, sy/2)
+  side <- paste0(labs[i], labs[j])
+  mid <- paste0("$\\left(", frac(sx, 2), ", ", frac(sy, 2), "\\right)$")
+  if (dy == 0) {
+    eq <- paste0("x = ", frac(sx, 2))
+    paste0("Side $", side, "$ is horizontal with midpoint ", mid, ", so its perpendicular bisector is the vertical line $", eq, "$.")
+  } else if (dx == 0) {
+    eq <- paste0("y = ", frac(sy, 2))
+    paste0("Side $", side, "$ is vertical with midpoint ", mid, ", so its perpendicular bisector is the horizontal line $", eq, "$.")
+  } else {
+    eq <- paste0(shift("y", sy, 2), " = ", frac(-dx, dy), "\\left(", shift("x", sx, 2), "\\right)")
+    paste0("Side $", side, "$ has midpoint ", mid, " and slope $", frac(dy, dx),
+      "$, so its perpendicular bisector has slope $", frac(-dx, dy), "$: $", eq, "$.")
+  }
+}
+r_text <- switch(as.character(r2), "25" = "5", "50" = "5\\sqrt{2}", "65" = "\\sqrt{65}", "100" = "10")
+```
+
+Question
+========
+
+`r question`
+
+Circumcenter: ( ##ANSWER1## , ##ANSWER2## )
+
+Answerlist
+----------
+* $x$-coordinate
+* $y$-coordinate
+
+Solution
+========
+
+The circumcenter is where the perpendicular bisectors of the sides meet. Two of them are enough.
+
+* `r bisector(1, 2)`
+* `r bisector(2, 3)`
+
+Solving these two equations together gives $x = `r h`$ and $y = `r k`$, so the circumcenter is $(`r h`, `r k`)$.
+
+Check: the distance from $(`r h`, `r k`)$ to each vertex is $\sqrt{`r r2`} = `r r_text`$.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|num
+exsolution: `r h`|`r k`
+extol: 0
+exname: Circumcenter from three points

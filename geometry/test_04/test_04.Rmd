@@ -1,0 +1,169 @@
+---
+output: pdf_document
+geometry: margin=1in
+header-includes: 
+  - \usepackage{amsmath}
+  - \usepackage{amssymb}
+  - \usepackage{tikz}
+  - \usetikzlibrary{calc}
+  - \usepackage{eso-pic}
+  - \definecolor{gridgray}{gray}{0.88}
+  - |
+    \AddToShipoutPictureBG{%
+    \begin{tikzpicture}[remember picture,overlay]
+    \draw[gridgray, line width=0.2pt, step=0.5cm]
+    (current page.south west) grid (current page.north east);
+    \end{tikzpicture}%
+    }
+  - \newcommand{\blank}{\underline{\hspace{2cm}}}
+---
+
+Name: \underline{\hspace{6cm}}
+
+# Honors Geometry Test 4: Problems 116–168
+
+Show all work. Give all answers in **exact, simplified form with rationalized denominators** unless told otherwise (NOT decimal approximations). Most questions have specific places to put answers, typically in the bottom-right of that question's space.
+
+Each question is worth 20 points. Your lowest-scoring question will be dropped, so the test is out of 100 points.
+
+## Question 1
+
+Triangle $ABC$ has vertices $A = (1, -2)$, $B = (5, 1)$, and $C = (4, 4)$. Reflect triangle $ABC$ over the line $y = 2x+1$ **graphically**, and **state the coordinates** of $A'$, $B'$, and $C'$.
+
+*Hint:* The line of reflection should be the perpendicular bisector of each pair of corresponding points.
+
+\vfill
+
+\hfill $A' = ($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$ \qquad $B' = ($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$ \qquad $C' = ($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$
+
+\newpage
+
+## Question 2
+
+Let a triangle have side lengths of 6, 7, and $d$. For each type of triangle, give all values of $d$ that produce it. Use specific values (such as $d = 5$) or inequalities (such as $2 < d < 5$), as appropriate. A degenerate triangle is one that collapses into a segment and marks the boundary between possible and impossible sets of triangle lengths.
+
+\vfill
+
+\renewcommand{\arraystretch}{3.2}
+\begin{center}
+\begin{tabular}{|l|p{11cm}|}
+\hline
+\textbf{Type of triangle} & \textbf{Values of $d$} \\
+\hline
+Acute & \\
+\hline
+Degenerate & \\
+\hline
+Impossible & \\
+\hline
+Obtuse & \\
+\hline
+Right & \\
+\hline
+\end{tabular}
+\end{center}
+\renewcommand{\arraystretch}{1}
+
+\newpage
+
+## Question 3
+
+Let $A = (-4, 1)$ and $B = (4, 5)$.
+
+a. Find the point that is three-fourths of the way from $A$ to $B$.
+
+\vfill
+
+\hfill $($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$
+
+b. Find the point between $A$ and $B$ that is 5 units away from $A$.
+
+\vfill
+
+\hfill $($ \underline{\hspace{2cm}} , \underline{\hspace{2cm}} $)$
+
+\newpage
+
+## Question 4
+
+a. Fill in the missing side lengths.
+
+\renewcommand{\arraystretch}{3}
+\begin{center}
+\begin{tabular}{|l|p{3.2cm}|p{3.2cm}|p{3.2cm}|}
+\hline
+\textbf{Triangle} & \textbf{Short leg} & \textbf{Long leg} & \textbf{Hypotenuse} \\
+\hline
+30-60-90 & \centering 5 & & \\
+\hline
+30-60-90 & & \centering 9 & \\
+\hline
+30-60-90 & & & \centering 14 \tabularnewline
+\hline
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{|l|p{3.2cm}|p{3.2cm}|p{3.2cm}|}
+\hline
+\textbf{Triangle} & \textbf{Leg} & \textbf{Leg} & \textbf{Hypotenuse} \\
+\hline
+45-45-90 & \centering 6 & & \\
+\hline
+45-45-90 & & & \centering 14 \tabularnewline
+\hline
+\end{tabular}
+\end{center}
+\renewcommand{\arraystretch}{1}
+
+\vfill
+
+b. An equilateral triangle has sides of length 8. How long is its altitude (the segment from one vertex perpendicular to the opposite side)?
+
+\vfill
+
+\hfill altitude $=$ \blank
+
+\newpage
+
+## Question 5
+
+A right triangle has leg lengths in a ratio of 2:3 and a perimeter of 12. Find all three lengths. (Give exact, simplified answers, NOT decimal approximations.)
+
+*Hint:* Let the legs be $2x$ and $3x$.
+
+\vfill
+
+\hfill short leg $=$ \underline{\hspace{2.5cm}} \qquad long leg $=$ \underline{\hspace{2.5cm}} \qquad hypotenuse $=$ \underline{\hspace{2.5cm}}
+
+\newpage
+
+## Question 6
+
+A circular table is pushed into the corner of a room so that it touches both walls. A mark at point $P$ on the edge of the table, in the curved gap between the table and the corner, is 1 inch from one wall and 8 inches from the other. Find the radius of the table.
+
+*Hint:* Draw a right triangle with one vertex at the center of the table, one vertex at $P$, and legs parallel to the walls.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.55]
+\fill[white] (-2.5,-2.2) rectangle (11.5,11);
+\draw[line width=1.5pt] (0,10.5) -- (0,0) -- (10.5,0);
+\node[left] at (0,8.5) {wall};
+\node[below] at (8.5,0) {wall};
+\node[below left] at (0,0) {corner};
+\draw[thick] (8,8) ++(180:8) arc (180:270:8);
+\coordinate (P) at (1.5,3.34);
+\fill (P) circle (3.5pt);
+\node[above left] at (P) {$P$};
+\draw[dashed] (P) -- (0,3.34);
+\draw[dashed] (P) -- (1.5,0);
+\node[below, font=\small] at (0.75,3.34) {1};
+\node[left, font=\small] at (1.5,1.2) {8};
+\node[font=\small] at (7,3) {table};
+\node[font=\small\itshape] at (5,-1.6) {(not drawn to scale)};
+\end{tikzpicture}
+\end{center}
+
+\vfill
+
+\hfill radius $=$ \blank

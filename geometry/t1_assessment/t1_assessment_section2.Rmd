@@ -1,0 +1,344 @@
+---
+output: pdf_document
+geometry: margin=1in
+header-includes: 
+  - \usepackage{amsmath}
+  - \usepackage{amssymb}
+  - \usepackage{tikz}
+  - \usetikzlibrary{calc,arrows.meta}
+  - \usepackage{eso-pic}
+  - \definecolor{gridgray}{gray}{0.88}
+  - |
+    \AddToShipoutPictureBG{%
+    \ifnum\value{page}>2
+    \begin{tikzpicture}[remember picture,overlay]
+    \draw[gridgray, line width=0.2pt, step=0.4cm]
+    (current page.south west) grid (current page.north east);
+    \end{tikzpicture}%
+    \fi
+    }
+  - \newcommand{\blank}{\underline{\hspace{2cm}}}
+---
+
+\thispagestyle{empty}
+
+\vspace*{2cm}
+
+\begin{center}
+{\LARGE \textbf{Honors Geometry}}
+
+\vspace{0.4cm}
+
+{\LARGE \textbf{Trimester 1 Assessment}}
+
+\vspace{0.4cm}
+
+{\LARGE \textbf{November 2026}}
+
+\end{center}
+
+\vspace{2cm}
+
+Name (print neatly): \underline{\hspace{8cm}}
+
+\vspace{1.5cm}
+
+Show all work. Unless told otherwise, give answers in **exact, simplified form with rationalized denominators** (not decimal approximations). Write final answers in the spaces provided, usually at the bottom right of each question or in a table. 
+
+Each question is worth 10 points. There are 9 questions, each on its own page. Your lowest-scoring question will be dropped, so the test is out of 80 points.
+
+Do not start until instructed to begin.
+
+\vspace{2cm}
+
+\noindent\textbf{Honor Statement} (Please read carefully.)
+
+\vspace{0.3cm}
+
+\noindent I will complete this assessment on my own, without notes, outside resources, or AI tools. I will not discuss any part of this assessment with any other student until Assessment Week is over. If I leave the room during the assessment, I will leave my phone, smartwatch, and any other electronic devices in the classroom.
+
+\vspace{1.2cm}
+
+\noindent Signature: \underline{\hspace{7cm}} \hfill Date: \underline{\hspace{4cm}}
+
+\newpage
+
+\thispagestyle{empty}
+
+\vspace*{1cm}
+
+\begin{center}
+{\Large \textbf{Scoring}} \\[0.3cm]
+(for teacher use)
+
+\vspace{1cm}
+
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{|c|c|}
+\hline
+\textbf{Question} & \textbf{Score (out of 10)} \\
+\hline
+1 & \hspace{4cm} \\
+\hline
+2 & \\
+\hline
+3 & \\
+\hline
+4 & \\
+\hline
+5 & \\
+\hline
+6 & \\
+\hline
+7 & \\
+\hline
+8 & \\
+\hline
+9 & \\
+\hline
+\hline
+Dropped (lowest) &  \\
+\hline
+\textbf{Total (out of 80)} & \\
+\hline
+\textbf{Percent} & \\
+\hline
+\end{tabular}
+\renewcommand{\arraystretch}{1}
+\end{center}
+
+\newpage
+
+## Question 1
+
+For a regular polygon (all sides congruent and all angles congruent), the **apothem** is the distance from its center to the midpoint of a side, and the **radius** is the distance from its center to a vertex.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75]
+\fill[white] (-3.2,-4.4) rectangle (13.2,4.0);
+% both polygons drawn with the same side length (3.5 units) so they share a scale
+% square
+\draw[gray] (-1.75,-1.75) -- (1.75,1.75); \draw[gray] (-1.75,1.75) -- (1.75,-1.75);
+\draw[thick] (-1.75,-1.75) rectangle (1.75,1.75);
+\draw[very thick] (0,0) -- (1.75,0) node[midway, below, font=\small] {apothem};
+\draw (1.5,0) -- (1.5,0.25) -- (1.75,0.25);
+\draw[very thick] (-1.75,1.75) -- (0,0) node[midway, above, sloped, font=\small] {radius};
+\fill (0,0) circle (2.5pt);
+\node[above] at (0,1.75) {2};
+\node[below] at (0,-3.6) {square};
+% hexagon, rotated so a side is vertical
+\begin{scope}[xshift=9cm]
+\foreach \a in {30,90,...,330} \draw[gray] (0,0) -- (\a:3.5);
+\foreach \a in {30,90,...,330} \draw[thick] (\a:3.5) -- (\a+60:3.5);
+\draw[very thick] (0,0) -- (3.031,0) node[midway, below, font=\small] {apothem};
+\draw (2.781,0) -- (2.781,0.25) -- (3.031,0.25);
+\draw[very thick] (150:3.5) -- (0,0) node[midway, above, sloped, font=\small] {radius};
+\fill (0,0) circle (2.5pt);
+\node[above right] at (60:3.0) {2};
+\node[below] at (0,-3.6) {regular hexagon};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+Both polygons have sides of length 2. Fill in the table with the lengths.
+
+*Hint:* Segments from the center to each vertex split the square into four congruent **isosceles right** triangles and split the hexagon into six congruent **equilateral** triangles. The apothem then cuts one of these triangles into two congruent right triangles.
+
+\vfill
+
+\renewcommand{\arraystretch}{3}
+\begin{center}
+\begin{tabular}{|l|p{4.5cm}|p{4.5cm}|}
+\hline
+\textbf{Shape} & \textbf{Apothem} & \textbf{Radius} \\
+\hline
+Square & & \\
+\hline
+Regular hexagon & & \\
+\hline
+\end{tabular}
+\end{center}
+\renewcommand{\arraystretch}{1}
+
+\vfill
+
+\newpage
+
+## Question 2
+
+Let $A = (-1, 2)$. The midpoint of $\overline{AB}$ is $M = (-3, 3)$, and the midpoint of $\overline{BC}$ is $N = (1, 6)$.
+
+a. Find the coordinates of $B$ and $C$.
+
+\vfill
+\vfill
+
+\hfill $B = ($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$ \qquad $C = ($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$
+
+b. Find an equation, in **point-slope form**, of the line through $A$ that is perpendicular to line $BC$.
+
+\vfill
+
+\hfill \underline{\hspace{6cm}}
+
+\newpage
+
+## Question 3
+
+Let $A = (1, 2)$ and $B = (7, 10)$.
+
+a. Find the point that is two-thirds of the way from $A$ to $B$.
+
+\vfill
+
+\hfill $($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$
+
+b. Find the **length** of $\overrightarrow{AB}$. (In other words, calculate $\left|\overrightarrow{AB}\right|$.)
+
+\vfill
+
+\hfill length $=$ \blank
+
+c. Find the point on $\overline{AB}$ that is exactly 7 units from $A$.
+
+\vfill
+
+\hfill $($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$
+
+\newpage
+
+## Question 4
+
+Let $A = (-2, -2)$ and $B = (4, -4)$. Find **all** points that satisfy both of these conditions:
+
+* The point is equidistant from $A$ and $B$ (so it lies on the perpendicular bisector of $\overline{AB}$).
+* The point is equidistant from the $x$-axis and the $y$-axis (so its coordinates satisfy $|x| = |y|$).
+
+\vfill
+
+\hfill $($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$ \quad and \quad $($ \underline{\hspace{1.2cm}} , \underline{\hspace{1.2cm}} $)$
+
+\newpage
+
+## Question 5
+
+A circle with radius $r$ is centered at the origin $O$. Point $A=(r,0)$ is where the circle crosses the positive $x$-axis. Point $B$ is also on the circle, and vector $\overrightarrow{AB} = [-2, 8]$ describes B relative to A.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.75]
+\fill[white] (-4,-4.2) rectangle (5.4,3.9);
+\draw[->, gray] (-3.6,0) -- (4.4,0) node[right] {$x$};
+\draw[->, gray] (0,-3.4) -- (0,3.6) node[above] {$y$};
+\draw[thick] (0,0) circle (3);
+\coordinate (O) at (0,0);
+\coordinate (A) at (3,0);
+\coordinate (B) at (2.54,1.6);
+\draw[dashed] (O) -- (A);
+\draw[dashed] (O) -- (B);
+\fill (O) circle (2pt);
+\node[below left] at (O) {$O$};
+\fill (A) circle (2.5pt);
+\node[below right] at (A) {$A = (r, 0)$};
+\fill (B) circle (2.5pt);
+\node[above right] at (B) {$B$};
+\node[font=\small\itshape] at (0,-3.9) {(not drawn to scale)};
+\end{tikzpicture}
+\end{center}
+
+Find the radius of the circle.
+
+\vfill
+
+\hfill $r=$ \underline{\hspace{3cm}}
+
+\newpage
+
+## Question 6
+
+A right triangle's hypotenuse is twice as long as its short leg, and its perimeter is 6. Find all three side lengths.
+
+
+\vfill
+
+\hfill short leg: \underline{\hspace{3.0cm}} long leg: \underline{\hspace{3.0cm}} hypotenuse: \underline{\hspace{3.0cm}}
+
+\newpage
+
+## Question 7
+
+Two sides of a triangle have lengths 3 and 7. A third side has length $w$.
+
+a. Find both possible values of $w$ that produce a right triangle.
+
+\vfill
+
+\hfill right if: $w =$ \underline{\hspace{4cm}} or $w =$ \underline{\hspace{4cm}}
+
+
+b. Using inequalities, express all values of $w$ that produce an obtuse triangle.
+
+\vfill
+
+\hfill obtuse if: \underline{\hspace{10.0cm}}
+
+
+c. Using inequalities, express all values of $w$ that produce an acute triangle.
+
+\vfill 
+
+\hfill acute if: \underline{\hspace{10.0cm}}
+
+\newpage
+
+## Question 8
+
+On the coordinate grid below, accurately draw a lattice rectangle (all four vertices at lattice points) whose long sides are four times as long as its short sides and whose area is 52. **Label each vertex** with its coordinates.
+
+\vfill
+
+\begin{center}
+\begin{tikzpicture}[scale=0.6]
+\fill[white] (-11.6,-11.6) rectangle (11.6,11.6);
+\draw[gray!50, line width=0.3pt] (-10,-10) grid (10,10);
+\draw[thick,->] (0,0) -- (10.6,0) node[right] {$x$};
+\draw[thick,->] (0,0) -- (0,10.6) node[above] {$y$};
+\draw[thick,->] (0,0) -- (-10.6,0);
+\draw[thick,->] (0,0) -- (0,-10.6);
+\node[below left, font=\scriptsize] at (0,0) {$0$};
+\foreach \t in {-10,-8,...,-2,2,4,...,10} \node[below, font=\scriptsize, fill=white, inner sep=1pt] at (\t,-0.1) {$\t$};
+\foreach \t in {-10,-8,...,-2,2,4,...,10} \node[left, font=\scriptsize, fill=white, inner sep=1pt] at (-0.1,\t) {$\t$};
+\end{tikzpicture}
+\end{center}
+
+\vfill
+
+\newpage
+
+## Question 9
+
+Three cell towers are located at $A = (2, 3)$, $B = (6, 15)$, and $C = (14, 9)$. Every location is served by the tower closest to it, so the towers' service regions form a Voronoi diagram with the towers as seeds.
+
+Each boundary between two regions lies on the perpendicular bisector of the segment joining those two towers. The boundaries meet at the point equidistant from all three towers, called the *circumcenter*.
+
+On the coordinate grid below, plot and label each tower, then accurately draw the Voronoi diagram. Place the circumcenter precisely, and draw each boundary with the correct slope (each boundary should pass through the correct lattice points).
+
+\vfill
+
+\begin{center}
+\begin{tikzpicture}[scale=0.55]
+\fill[white] (-1.5,-1.5) rectangle (21.6,21.0);
+\draw[gray!50, line width=0.3pt] (0,0) grid (20,20);
+\draw[thick,->] (0,0) -- (20.8,0) node[right] {$x$};
+\draw[thick,->] (0,0) -- (0,20.8) node[above] {$y$};
+\node[below left, font=\scriptsize] at (0,0) {$0$};
+\foreach \t in {2,4,...,20} \node[below, font=\scriptsize, fill=white, inner sep=1pt] at (\t,-0.1) {$\t$};
+\foreach \t in {2,4,...,20} \node[left, font=\scriptsize, fill=white, inner sep=1pt] at (-0.1,\t) {$\t$};
+\end{tikzpicture}
+\end{center}
+
+\vfill
+
+\newpage
+
+\thispagestyle{empty}
+\null

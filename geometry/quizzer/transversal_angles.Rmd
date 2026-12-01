@@ -1,0 +1,114 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup ---------------------------------------------------------
+## Two parallel lines (horizontal before rotation) are cut by a transversal.
+## At each intersection there are four angles, named by position:
+##   UR = upper right, UL = upper left, LL = lower left, LR = lower right.
+## "top" is the intersection with the upper line, "bot" with the lower line.
+
+relations <- c("corresponding", "alternate interior",
+               "alternate exterior", "same side interior")
+
+t   <- sample(c(35:80, 100:145), 1)   # angle between the lines and the transversal
+phi <- sample(-20:20, 1)              # rotation of the whole picture (degrees)
+rel <- sample(relations, 1)
+
+pos  <- c("UR", "UL", "LL", "LR")
+meas <- c(UR = t, UL = 180 - t, LL = t, LR = 180 - t)
+side <- c(UR = "R", UL = "L", LL = "L", LR = "R")
+interior_top <- c("LL", "LR")   # angles between the lines, at the top intersection
+interior_bot <- c("UL", "UR")   # angles between the lines, at the bottom intersection
+
+relation_of <- function(a, b) {  # a = position at top, b = position at bottom
+  ia <- a %in% interior_top; ib <- b %in% interior_bot
+  if (a == b) return("corresponding")
+  if (ia && ib && side[a] != side[b]) return("alternate interior")
+  if (!ia && !ib && side[a] != side[b]) return("alternate exterior")
+  if (ia && ib && side[a] == side[b]) return("same side interior")
+  "other"
+}
+
+pairs <- expand.grid(a = pos, b = pos, stringsAsFactors = FALSE)
+pairs <- pairs[mapply(relation_of, pairs$a, pairs$b) == rel, ]
+pr <- pairs[sample(nrow(pairs), 1), ]
+
+## which of the two angles is given and which is x
+if (sample(c(TRUE, FALSE), 1)) {
+  given <- list(at = "top", p = pr$a); target <- list(at = "bot", p = pr$b)
+} else {
+  given <- list(at = "bot", p = pr$b); target <- list(at = "top", p = pr$a)
+}
+g <- unname(meas[given$p])
+x <- unname(meas[target$p])
+congruent <- (g == x)
+
+sol_choice <- paste(as.integer(relations == rel), collapse = "")
+
+## ---- drawing -----------------------------------------------------------------
+rad <- pi / 180
+rot <- function(p) {
+  c(p[1] * cos(phi * rad) - p[2] * sin(phi * rad),
+    p[1] * sin(phi * rad) + p[2] * cos(phi * rad))
+}
+seg <- function(p, q, ...) { p <- rot(p); q <- rot(q); segments(p[1], p[2], q[1], q[2], ...) }
+lab <- function(p, s, ...) { p <- rot(p); text(p[1], p[2], s, ...) }
+
+ct <- cos(t * rad) / sin(t * rad)            # cot(t)
+P  <- list(top = c(ct, 1), bot = c(-ct, -1))  # intersection points
+bis <- c(UR = t / 2, UL = (t + 180) / 2, LL = 180 + t / 2, LR = 270 + t / 2)  # bisector directions
+
+angle_label <- function(at, p, s, col) {
+  r <- if (meas[p] < 60) 0.75 else 0.5        # move labels out of narrow angles
+  q <- P[[at]] + r * c(cos(bis[p] * rad), sin(bis[p] * rad))
+  lab(q, s, col = col, font = 2, cex = 1.15)
+}
+
+chevron <- function(y) {                      # parallel marks on a line
+  for (dx in c(0, 0.25)) {
+    seg(c(2.9 + dx, y), c(2.7 + dx, y + 0.13), lwd = 2)
+    seg(c(2.9 + dx, y), c(2.7 + dx, y - 0.13), lwd = 2)
+  }
+}
+```
+
+Question
+========
+
+The two lines marked with arrowheads are parallel, and a transversal crosses them. One angle measures `r g`°, and another angle is marked $x$.
+
+```{r, echo = FALSE, fig.dim = c(5.2, 3.8)}
+par(mar = c(0, 0, 0, 0))
+plot(NA, xlim = c(-4.3, 4.3), ylim = c(-3, 3), asp = 1, axes = FALSE, ann = FALSE)
+seg(c(-4, 1), c(4, 1), lwd = 2.5)
+seg(c(-4, -1), c(4, -1), lwd = 2.5)
+d <- c(cos(t * rad), sin(t * rad)) * 1.9 / sin(t * rad)
+seg(-d, d, lwd = 2.5)
+chevron(1); chevron(-1)
+angle_label(given$at, given$p, paste0(g, "°"), col = "black")
+angle_label(target$at, target$p, "x", col = "#2f5fb3")
+```
+\
+
+First, name the relationship between the two angles. Then find $x$.
+
+Answerlist
+----------
+* corresponding angles
+* alternate interior angles
+* alternate exterior angles
+* same side interior angles
+* $x =$ (in degrees)
+
+Solution
+========
+
+The angles are **`r rel`** angles. When the lines are parallel, `r rel` angles are `r if (congruent) "congruent" else "supplementary"`.
+
+`r if (congruent) paste0("So $x = ", g, "^\\circ$.") else paste0("So $x = 180^\\circ - ", g, "^\\circ = ", x, "^\\circ$.")`
+
+Meta-information
+================
+extype: cloze
+exclozetype: schoice|num
+exsolution: `r sol_choice`|`r x`
+extol: 0
+exname: Parallel lines and a transversal

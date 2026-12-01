@@ -1,0 +1,93 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup ---------------------------------------------------------
+## A line through the lattice point F with direction (a, b), and a point P
+## off the line with PF perpendicular to it. F is the closest point; the
+## distance is |t| * sqrt(a^2 + b^2), with a^2 + b^2 in {2, 5, 10, 13}.
+
+pick <- function(x) x[sample.int(length(x), 1L)]
+gcd <- function(a, b) if (b == 0) abs(a) else gcd(b, a %% b)
+frac <- function(num, den) {
+  if (den < 0) { num <- -num; den <- -den }
+  g <- gcd(abs(num), den); num <- num / g; den <- den / g
+  if (den == 1) return(as.character(num))
+  paste0(if (num < 0) "-" else "", "\\frac{", abs(num), "}{", den, "}")
+}
+## "2x - 3y = 7" from coefficients (A, B, C), A > 0
+std_form <- function(A, B, C) {
+  xa <- if (A == 1) "x" else paste0(A, "x")
+  yb <- if (abs(B) == 1) "y" else paste0(abs(B), "y")
+  paste0(xa, if (B < 0) " - " else " + ", yb, " = ", C)
+}
+## "y = 2x - 3" from integer slope m and intercept c
+slope_form <- function(m, c) {
+  mx <- if (m == 1) "x" else if (m == -1) "-x" else paste0(m, "x")
+  paste0("y = ", mx, if (c > 0) paste0(" + ", c) else if (c < 0) paste0(" - ", -c) else "")
+}
+## "y - 3 = -\frac{1}{2}(x + 4)"
+point_slope <- function(px, py, num, den) {
+  sh <- function(v, a) if (a == 0) v else if (a > 0) paste0(v, " - ", a) else paste0(v, " + ", -a)
+  paste0(sh("y", py), " = ", frac(num, den), "\\left(", sh("x", px), "\\right)")
+}
+
+dirs <- rbind(c(1, 1), c(1, 2), c(2, 1), c(1, 3), c(3, 1), c(2, 3), c(3, 2),
+              c(1, -1), c(1, -2), c(2, -1), c(1, -3), c(3, -1), c(2, -3), c(3, -2))
+repeat {
+  d <- dirs[sample.int(nrow(dirs), 1L), ]; a <- d[1]; b <- d[2]
+  Fx <- pick(-5:5); Fy <- pick(-5:5)
+  t <- pick(c(-3, -2, -1, 1, 2, 3))
+  Px <- Fx - t * b; Py <- Fy + t * a
+  if (max(abs(c(Px, Py))) <= 12) break
+}
+## the line: b x - a y = b Fx - a Fy (written with a positive x coefficient)
+A <- b; B <- -a; C <- b * Fx - a * Fy
+if (A < 0) { A <- -A; B <- -B; C <- -C }
+line_eq <- if (a == 1) slope_form(b, Fy - b * Fx) else std_form(A, B, C)
+
+k2 <- a^2 + b^2
+dist <- abs(t) * sqrt(k2)
+dist_tex <- paste0(if (abs(t) == 1) "" else abs(t), "\\sqrt{", k2, "}")
+dist_sq <- t^2 * k2
+par_neg <- function(v) if (v < 0) paste0("(", v, ")") else as.character(v)
+
+phrasing <- pick(c("closest", "foot"))
+question <- if (phrasing == "closest") {
+  paste0("Find the point on the line $", line_eq, "$ that is closest to $P = (", Px, ", ", Py,
+    ")$. Then find the distance from $P$ to the line.")
+} else {
+  paste0("A perpendicular is dropped from $P = (", Px, ", ", Py, ")$ to the line $", line_eq,
+    "$. Find the point where it meets the line (the foot of the perpendicular), and the distance from $P$ to the line.")
+}
+```
+
+Question
+========
+
+`r question`
+
+Closest point: ( ##ANSWER1## , ##ANSWER2## )
+
+Distance: ##ANSWER3## (exact answers like `3sqrt(5)` are fine)
+
+Answerlist
+----------
+* $x$-coordinate
+* $y$-coordinate
+* distance
+
+Solution
+========
+
+The shortest path from $P$ to the line is perpendicular to the line.
+
+* The line has slope $`r frac(b, a)`$, so a perpendicular line has slope $`r frac(-a, b)`$.
+* The perpendicular through $P$ is $`r point_slope(Px, Py, -a, b)`$.
+* Solving this together with $`r line_eq`$ gives $x = `r Fx`$ and $y = `r Fy`$. The closest point is $(`r Fx`, `r Fy`)$.
+* The distance is $\sqrt{(`r Px` - `r par_neg(Fx)`)^2 + (`r Py` - `r par_neg(Fy)`)^2} = \sqrt{`r dist_sq`} = `r dist_tex`$.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|num|num
+exsolution: `r Fx`|`r Fy`|`r dist`
+extol: 0|0|0.001
+exname: Closest point on a line

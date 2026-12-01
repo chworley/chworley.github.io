@@ -1,0 +1,336 @@
+---
+output: pdf_document
+geometry: margin=1in
+fontsize: 12pt
+header-includes:
+  - \usepackage{tikz}
+  - \usetikzlibrary{arrows.meta}
+params:
+  key: false
+---
+
+```{r setup, include=FALSE}
+# Student version: knit normally.
+# Answer key: rmarkdown::render("ch5_quiz.Rmd", params = list(key = TRUE),
+#                               output_file = "ch5_quiz_key.pdf")
+key <- function(ans) if (isTRUE(params$key)) paste0("  **[", ans, "]**") else ""
+```
+
+Name: \underline{\hspace{6cm}} \hfill 
+
+# Chapter 5 Quiz: Newton's Third Law and Vectors
+
+\begin{center}
+\fbox{\begin{minipage}{0.94\textwidth}
+\textbf{Reference information}
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item Force in newtons (N), mass in kg, velocity in m/s, acceleration in m/s\textsuperscript{2}, time in s.
+\item \textbf{Newton's third law:} when A pushes on B, B pushes on A with a force of the same size in the opposite direction. The two forces act on \emph{different} objects.
+\item \textbf{Newton's second law:} acceleration = net force $\div$ mass, or $a = F \div m$.
+\item \textbf{Change in velocity} = acceleration $\times$ time. Starting from rest, speed = acceleration $\times$ time.
+\item \textbf{Adding vectors:} same direction, add. Opposite directions, subtract. At right angles, draw a right triangle and use $c^2 = a^2 + b^2$.
+\item \textbf{Components:} any vector can be split into a horizontal and a vertical part (or, on a ramp, a part along the ramp and a part into the ramp). On a grid, count grid spaces along the edges and use the scale bar.
+\item \textbf{Hanging objects:} the upward parts of the rope tensions add up to the weight.
+\end{itemize}
+\end{minipage}}
+\end{center}
+
+## Choose the best choice
+
+1. You push on a wall with a force of 80 N. How hard does the wall push on you? `r key("C")`
+
+    A) 0 N
+    B) 40 N
+    C) 80 N
+    D) 160 N
+
+2. A rubber ball is dropped and bounces back up off the floor. The force that pushes the ball back upward is exerted by: `r key("A")`
+
+    A) the floor
+    B) the ball itself
+    C) gravity
+    D) the ball's inertia
+
+3. A helicopter hovers in the air. Which action-reaction pair gives it lift? `r key("A")`
+
+    A) The blades push the air down, and the air pushes the blades up.
+    B) Earth pulls the helicopter down, and the helicopter pulls Earth up.
+    C) The engine pushes on the blades, and the blades push on the engine.
+    D) The helicopter's weight pulls down, and air pressure pushes up.
+
+\newpage
+
+4. You stand still on the floor. Gravity pulls you down, and the floor pushes you up. Are these two forces an action-reaction pair? `r key("D")`
+
+    A) Yes, because they are equal and opposite.
+    B) Yes, because they both act on you.
+    C) No, because they are not equal in size.
+    D) No, because they both act on you, and an action-reaction pair acts on two different objects.
+
+5. A ball falls toward the ground. The action force is "Earth pulls down on the ball." What is the reaction force? `r key("A")`
+
+    A) The ball pulls up on Earth.
+    B) Air resistance pushes up on the ball.
+    C) The ball speeds up as it falls.
+    D) The ground pushes up on the ball.
+
+6. A car speeds up along a road. Which object exerts the forward force that directly speeds up the car? `r key("D")`
+
+    A) the engine
+    B) the tires
+    C) the air
+    D) the road
+
+7. A dump truck and a golf cart, moving at the same speed, collide head-on. How do the forces on them compare? `r key("D")`
+
+    A) The force on the golf cart is greater.
+    B) The force on the dump truck is greater.
+    C) It depends on which one was going faster.
+    D) The forces are equal in size.
+
+8. In a head-on collision between a dump truck and a golf cart, which one has the greater acceleration? `r key("A")`
+
+    A) The golf cart, because it has less mass.
+    B) The dump truck, because it has more mass.
+    C) Neither. Their accelerations are equal because the forces are equal.
+    D) The golf cart, because the truck pushes on it with more force.
+
+9. A tow truck pulls a car with a rope. The car pulls back on the truck just as hard as the truck pulls on the car. How can the truck and car speed up? `r key("A")`
+
+    A) The road pushes forward on the truck's tires harder than friction holds the car back.
+    B) The truck pulls on the car harder than the car pulls back.
+    C) They can't. The forces between the truck and car cancel.
+    D) The car has no inertia once it is rolling.
+
+\newpage
+
+*Use this situation for questions 10--14.* An astronaut (100 kg, including her suit) floats at rest in space next to a toolbox (20 kg). She pushes the toolbox away with a force of 200 N, and the push lasts 0.5 s.
+
+10. While the astronaut pushes on the toolbox with 200 N, how hard does the toolbox push on her? `r key("D")`
+
+    A) 0 N
+    B) 20 N
+    C) 100 N
+    D) 200 N
+
+11. What is the toolbox's acceleration during the push? `r key("C")`
+
+    A) 0 m/s^2^
+    B) 2 m/s^2^
+    C) 10 m/s^2^
+    D) 50 m/s^2^
+
+12. What is the astronaut's acceleration during the push? `r key("B")`
+
+    A) 0 m/s^2^
+    B) 2 m/s^2^
+    C) 10 m/s^2^
+    D) 50 m/s^2^
+
+13. How fast is the toolbox moving when the push ends? `r key("B")`
+
+    A) 1 m/s
+    B) 5 m/s
+    C) 10 m/s
+    D) 20 m/s
+
+14. How fast is the astronaut moving when the push ends? `r key("B")`
+
+    A) 0 m/s
+    B) 1 m/s
+    C) 2 m/s
+    D) 4 m/s
+
+\newpage
+
+*Use this situation for questions 15--18.* Sofia (60 kg) glides East at 3 m/s on frictionless ice toward Theo (30 kg), who is at rest. She runs into him with her arms out, and her arms bend, so the push between them lasts 0.5 s. During the push, each skater pushes on the other with a force of 120 N.
+
+
+15. What is Theo's acceleration during the push? `r key("D")`
+
+    A) 2 m/s^2^ East
+    B) 2 m/s^2^ West
+    C) 4 m/s^2^ West
+    D) 4 m/s^2^ East
+
+16. How fast is Theo moving when the push ends? `r key("B")`
+
+    A) 1 m/s
+    B) 2 m/s
+    C) 4 m/s
+    D) 8 m/s
+    
+17. What is Sofia's acceleration during the push? `r key("A")`
+
+    A) 2 m/s^2^ West
+    B) 2 m/s^2^ East
+    C) 4 m/s^2^ West
+    D) 4 m/s^2^ East
+    
+18. How fast is Sofia moving when the push ends? `r key("C")`
+
+    A) 0 m/s
+    B) 1 m/s
+    C) 2 m/s
+    D) 3 m/s
+
+
+
+\newpage
+
+19. In a tug of war, each team pulls on the rope with a force of 300 N. Nobody moves. What is the tension in the rope? `r key("C")`
+
+    A) 0 N
+    B) 150 N
+    C) 300 N
+    D) 600 N
+
+20. The arrow on the grid shows a force. What is its horizontal component? `r key("A")`
+
+    \begin{center}
+    \begin{tikzpicture}[scale=0.5]
+      \draw[gray!45] (0,0) grid (6,5);
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (3,4);
+      \draw[thick] (7.5,4.5) -- (8.5,4.5); \draw[thick] (7.5,4.25) -- (7.5,4.75); \draw[thick] (8.5,4.25) -- (8.5,4.75);
+      \node[right] at (8.6,4.5) {= 5 N};
+    \end{tikzpicture}
+    \end{center}
+
+    A) 15 N
+    B) 20 N
+    C) 25 N
+    D) 35 N
+
+21. A ball is thrown with a horizontal velocity of 9 m/s and a vertical velocity of 12 m/s. What is the ball's speed? `r key("C")`
+
+    A) 3 m/s
+    B) 10.5 m/s
+    C) 15 m/s
+    D) 21 m/s
+
+22. A rope pulls a sled with a force of 50 N at an angle. The horizontal component of the pull is 40 N. What is the vertical component? `r key("B")`
+
+    A) 10 N
+    B) 30 N
+    C) 40 N
+    D) 90 N
+
+\newpage
+
+23. A 100 N box sits still on the ramp shown. The normal force points straight out of the ramp’s surface and keeps the box from moving into the ramp. How big is the normal force on the box? `r key("C")`
+
+    \begin{center}
+    \begin{tikzpicture}[scale=0.42]
+      \fill[gray!12] (-6.7,4.4) -- (8.5,-7.0) -- (-6.7,-7.0) -- cycle;
+      \draw[thick] (-6.7,4.4) -- (8.5,-7.0) -- (-6.7,-7.0) -- cycle;
+      \begin{scope}[rotate=-36.87]
+        \draw[gray!45] (-1,-5) grid (5,1);
+        \draw[thick, fill=white] (-0.75,-0.5) rectangle (0.75,0.5);
+      \end{scope}
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (0,-5);
+      \node[left, align=right] at (-0.1,-4.4) {\textbf{weight}\\\textbf{100 N}};
+      \draw[thick] (5,3) -- (6,3); \draw[thick] (5,2.75) -- (5,3.25); \draw[thick] (6,2.75) -- (6,3.25);
+      \node[right] at (6.1,3) {= 20 N};
+    \end{tikzpicture}
+    \end{center}
+
+    A) 20 N
+    B) 60 N
+    C) 80 N
+    D) 100 N
+
+24. A 30 N box sits still on the ramp shown. What friction force keeps it from sliding? `r key("B")`
+
+    \begin{center}
+    \begin{tikzpicture}[scale=0.42]
+      \fill[gray!12] (-5.2,6.1) -- (5.0,-7.5) -- (-5.2,-7.5) -- cycle;
+      \draw[thick] (-5.2,6.1) -- (5.0,-7.5) -- (-5.2,-7.5) -- cycle;
+      \begin{scope}[rotate=-53.13]
+        \draw[gray!45] (-1,-5) grid (5,1);
+        \draw[thick, fill=white] (-0.75,-0.5) rectangle (0.75,0.5);
+      \end{scope}
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (0,-5);
+      \node[left, align=right] at (-0.1,-4.4) {\textbf{weight}\\\textbf{30 N}};
+      \draw[thick] (3.0,3.0) -- (4.0,3.0); \draw[thick] (3.0,2.75) -- (3.0,3.25); \draw[thick] (4.0,2.75) -- (4.0,3.25);
+      \node[right] at (4.1,3.0) {= 6 N};
+    \end{tikzpicture}
+    \end{center}
+
+    A) 18 N, up the ramp
+    B) 24 N, up the ramp
+    C) 30 N, up the ramp
+    D) 60 N, up the ramp
+
+25. A box sits still on a ramp. The ramp is made steeper, and the box still does not slide. What happens to the normal force and to the friction on the box? `r key("D")`
+
+    A) Both increase.
+    B) Both stay the same, because the weight did not change.
+    C) The normal force increases, and the friction decreases.
+    D) The normal force decreases, and the friction increases.
+
+\newpage
+
+26. A 5 kg box starts from rest and slides down the ramp shown. Friction on the box is 10 N. How fast is the box moving after 2 s? `r key("B")`
+
+    \begin{center}
+    \begin{tikzpicture}[scale=0.42]
+      \fill[gray!12] (-6.7,4.4) -- (8.5,-7.0) -- (-6.7,-7.0) -- cycle;
+      \draw[thick] (-6.7,4.4) -- (8.5,-7.0) -- (-6.7,-7.0) -- cycle;
+      \begin{scope}[rotate=-36.87]
+        \draw[gray!45] (-1,-5) grid (5,1);
+        \draw[thick, fill=white] (-0.75,-0.5) rectangle (0.75,0.5);
+      \end{scope}
+      \draw[-{Stealth[length=7pt]}, line width=1.6pt] (0,0) -- (0,-5);
+      \node[left, align=right] at (-0.1,-4.4) {\textbf{weight}\\\textbf{50 N}};
+      \draw[thick] (5,3) -- (6,3); \draw[thick] (5,2.75) -- (5,3.25); \draw[thick] (6,2.75) -- (6,3.25);
+      \node[right] at (6.1,3) {= 10 N};
+    \end{tikzpicture}
+    \end{center}
+
+    A) 4 m/s
+    B) 8 m/s
+    C) 12 m/s
+    D) 16 m/s
+
+27. A 120 N sign hangs from two ropes that spread out in a wide V and share the load equally. What is the tension in each rope? `r key("D")`
+
+    \begin{center}
+    \begin{tikzpicture}[scale=0.5]
+      \fill[gray!60] (-5,1.5) rectangle (5,1.9);
+      \draw[thick] (-5,1.5) -- (5,1.5);
+      \draw[line width=1.2pt] (-4.5,1.5) -- (0,0) -- (4.5,1.5);
+      \fill (0,0) circle (2.5pt);
+      \draw[thick, fill=gray!12] (-1.4,-1.4) rectangle (1.4,0);
+      \node at (0,-0.7) {\textbf{120 N}};
+    \end{tikzpicture}
+    \end{center}
+
+    A) 0 N
+    B) less than 60 N
+    C) exactly 60 N
+    D) more than 60 N
+
+\newpage
+
+28. An 80 N lamp hangs from two ropes in a V. In each rope, the tension has a vertical component of 40 N and a horizontal component of 30 N. What is the tension in each rope? `r key("C")`
+
+    A) 30 N
+    B) 40 N
+    C) 50 N
+    D) 70 N
+
+29. Which law best explains why passengers lurch forward when a bus brakes suddenly? `r key("A")`
+
+    A) Newton's first law (inertia)
+    B) Newton's second law (F = ma)
+    C) Newton's third law (action-reaction)
+    D) None of Newton's laws
+
+30. Which law best explains why you roll backward on skates when you push a friend forward? `r key("C")`
+
+    A) Newton's first law (inertia)
+    B) Newton's second law (F = ma)
+    C) Newton's third law (action-reaction)
+    D) None of Newton's laws
+

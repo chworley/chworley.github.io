@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
+  startup: { typeset: false }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>
+  :root {
+    --ink: #1d2330; --muted: #5b6475; --line: #d7dbe3; --bg: #f6f7fa; --card: #ffffff;
+    --accent: #2f5fb3; --good: #2e7d4f; --good-bg: #e6f4ec; --bad: #b3413b; --bad-bg: #fbeceb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+  h1 { font-size: 1.45rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            margin-bottom: 14px; flex-wrap: wrap; }
+  .topbar .who { color: var(--muted); font-size: 0.95rem; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+  .dot.on { background: var(--accent); }
+  .stage { color: var(--muted); font-size: 0.95rem; }
+  .question img { max-width: 100%; height: auto; display: block; margin: 10px auto; }
+  .question p { margin: 0.6em 0; }
+  .part { margin: 16px 0; }
+  .part .label { margin-bottom: 6px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px;
+                   border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; cursor: pointer; }
+  .choices label:hover { border-color: var(--accent); }
+  .choices input { margin-top: 5px; }
+  input[type=text] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+                     min-width: 12em; }
+  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .preview { color: var(--muted); font-size: 0.9rem; margin-left: 8px; }
+  .slot input[type=text] { min-width: 7em; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 9px 18px; cursor: pointer;
+           background: var(--accent); color: #fff; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .feedback { margin-top: 16px; padding: 12px 14px; border-radius: 8px; display: none; }
+  .feedback.good { display: block; background: var(--good-bg); color: var(--good); }
+  .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); }
+  .right { box-shadow: 0 0 0 2px var(--good) inset; }
+  .wrong { box-shadow: 0 0 0 2px var(--bad) inset; }
+  .solution { margin-top: 14px; padding: 12px 16px; border-left: 4px solid var(--accent);
+              background: #f1f5fc; display: none; }
+  .solution img { max-width: 100%; }
+  .win { text-align: center; }
+  .win h1 { font-size: 1.8rem; }
+  .win table { margin: 16px auto; border-collapse: collapse; text-align: left; }
+  .win td, .win th { padding: 6px 14px; border-bottom: 1px solid var(--line); }
+  .code { font: 700 1.6rem/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.08em;
+          color: var(--accent); margin: 8px 0; }
+  .stamp { color: var(--muted); }
+  .small { font-size: 0.9rem; color: var(--muted); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script id="payload" type="text/plain">{{PAYLOAD}}</script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "{{KEY}}";
+
+  /* ---------- decode the variant pool ---------- */
+  function decodePayload() {
+    var bin = atob(document.getElementById("payload").textContent.trim());
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length);
+    }
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  }
+  var DATA = decodePayload();
+  var EX = DATA.exercises;
+  var STORE_KEY = "exams2practice:" + DATA.title;
+
+  /* ---------- small helpers ---------- */
+  var app = document.getElementById("app");
+  function el(tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
+    }
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function typeset(node) {
+    if (window.MathJax && MathJax.typesetPromise) {
+      MathJax.typesetPromise([node]).catch(function () {});
+    } else {
+      setTimeout(function () { typeset(node); }, 300);
+    }
+  }
+  function save(state) { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } }
+  function clearSaved() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  /* ---------- verification code (FNV-1a, 32 bit) ---------- */
+  function fnv(str) {
+    var bytes = new TextEncoder().encode(str), h = 0x811c9dc5;
+    for (var i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+    var hex = ("00000000" + h.toString(16)).slice(-8).toUpperCase();
+    return hex.slice(0, 4) + "-" + hex.slice(4);
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function minuteStamp(d) {
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+           "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function normName(s) { return String(s).trim().replace(/\s+/g, " ").toLowerCase(); }
+  function makeCode(name, stamp) { return fnv(KEY + "|" + DATA.title + "|" + normName(name) + "|" + stamp); }
+
+  /* ---------- math expression parser for numeric answers ----------
+     Accepts numbers, fractions, + - * / ^, parentheses, sqrt(...), √, pi/π,
+     implicit multiplication (2sqrt(3), 2√3, 3(4)), and mixed numbers "7 1/3". */
+  function parseNumber(input) {
+    var s = String(input).trim().replace(/°/g, "").replace(/−/g, "-").replace(/×/g, "*").replace(/÷/g, "/");
+    if (s === "") return NaN;
+    var mixed = s.match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+    if (mixed) {
+      var v = +mixed[2] + (+mixed[3]) / (+mixed[4]);
+      return mixed[1] === "-" ? -v : v;
+    }
+    var toks = [], i = 0, m;
+    while (i < s.length) {
+      var rest = s.slice(i);
+      if ((m = rest.match(/^\s+/))) { i += m[0].length; continue; }
+      if ((m = rest.match(/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/))) { toks.push({ t: "num", v: parseFloat(m[0]) }); i += m[0].length; continue; }
+      if ((m = rest.match(/^(sqrt|pi)/i))) { toks.push({ t: m[0].toLowerCase() === "pi" ? "num" : "fn", v: m[0].toLowerCase() === "pi" ? Math.PI : "sqrt" }); i += m[0].length; continue; }
+      if (rest[0] === "π") { toks.push({ t: "num", v: Math.PI }); i++; continue; }
+      if (rest[0] === "√") { toks.push({ t: "fn", v: "sqrt" }); i++; continue; }
+      if ("+-*/^()".indexOf(rest[0]) >= 0) { toks.push({ t: rest[0] }); i++; continue; }
+      return NaN;
+    }
+    // insert implicit multiplication
+    var out = [];
+    for (var j = 0; j < toks.length; j++) {
+      var a = out[out.length - 1], b = toks[j];
+      if (a && (a.t === "num" || a.t === ")") && (b.t === "num" || b.t === "(" || b.t === "fn")) out.push({ t: "*" });
+      out.push(b);
+    }
+    var p = 0;
+    function peek() { return out[p]; }
+    function expr() {
+      var v = term();
+      while (peek() && (peek().t === "+" || peek().t === "-")) { var op = out[p++].t; var r = term(); v = op === "+" ? v + r : v - r; }
+      return v;
+    }
+    function term() {
+      var v = unary();
+      while (peek() && (peek().t === "*" || peek().t === "/")) { var op = out[p++].t; var r = unary(); v = op === "*" ? v * r : v / r; }
+      return v;
+    }
+    function unary() {
+      if (peek() && peek().t === "-") { p++; return -unary(); }
+      if (peek() && peek().t === "+") { p++; return unary(); }
+      return power();
+    }
+    function power() {
+      var base = primary();
+      if (peek() && peek().t === "^") { p++; return Math.pow(base, unary()); }
+      return base;
+    }
+    function primary() {
+      var k = out[p++];
+      if (!k) throw 0;
+      if (k.t === "num") return k.v;
+      if (k.t === "fn") return Math.sqrt(power());
+      if (k.t === "(") { var v = expr(); if (!peek() || peek().t !== ")") throw 0; p++; return v; }
+      throw 0;
+    }
+    try {
+      var val = expr();
+      if (p !== out.length) return NaN;
+      return isFinite(val) ? val : NaN;
+    } catch (e) { return NaN; }
+  }
+  window.__parseNumber = parseNumber; // exposed for testing
+
+  /* ---------- state ---------- */
+  var state = null;
+  function freshState(name) {
+    return {
+      name: name, started: Date.now(), ex: 0, count: 0, current: null, checked: false,
+      recent: EX.map(function () { return []; }),
+      attempts: EX.map(function () { return 0; }),
+      correct: EX.map(function () { return 0; }),
+      finished: null
+    };
+  }
+  function pickVariant() {
+    var vs = EX[state.ex].variants, recent = state.recent[state.ex];
+    var avoid = Math.min(recent.length, Math.max(0, vs.length - 1), 5);
+    var pool = [];
+    for (var i = 0; i < vs.length; i++) if (recent.slice(-avoid).indexOf(i) < 0) pool.push(i);
+    if (pool.length === 0) for (var j = 0; j < vs.length; j++) pool.push(j);
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    recent.push(pick);
+    if (recent.length > 10) recent.shift();
+    state.current = pick; state.checked = false;
+    save(state);
+  }
+
+  /* ---------- screens ---------- */
+  function startScreen() {
+    var saved = load();
+    app.innerHTML = "";
+    var c = el("div", { class: "card" });
+    c.appendChild(el("h1", null, esc(DATA.title)));
+    var goalText = EX.length === 1
+      ? "Get " + EX[0].goal + (DATA.streak ? " correct in a row" : " correct") + " to finish."
+      : "There are " + EX.length + " problem types. For each one, get the number of correct answers shown by the circles" +
+        (DATA.streak ? " in a row" : "") + ".";
+    c.appendChild(el("p", { class: "sub" }, "Each time you try, you get a new version of the problem. " + goalText +
+      " When you finish, take a screenshot of the score sheet and submit it."));
+    if (saved && saved.name && !saved.finished) {
+      c.appendChild(el("p", null, "Welcome back, <b>" + esc(saved.name) + "</b>. You can pick up where you left off."));
+      var a = el("div", { class: "actions" });
+      var resume = el("button", null, "Resume");
+      resume.onclick = function () { state = saved; problemScreen(); };
+      var over = el("button", { class: "ghost" }, "Start over");
+      over.onclick = function () { clearSaved(); startScreen(); };
+      a.appendChild(resume); a.appendChild(over); c.appendChild(a);
+    } else if (saved && saved.finished) {
+      c.appendChild(el("p", null, "<b>" + esc(saved.name) + "</b>, you already finished this set."));
+      var a2 = el("div", { class: "actions" });
+      var show = el("button", null, "Show my score sheet");
+      show.onclick = function () { state = saved; winScreen(); };
+      var again = el("button", { class: "ghost" }, "Practice again");
+      again.onclick = function () { clearSaved(); startScreen(); };
+      a2.appendChild(show); a2.appendChild(again); c.appendChild(a2);
+    } else {
+      var row = el("div", { class: "actions" });
+      var inp = el("input", { type: "text", id: "name", placeholder: "First and last name", autocomplete: "name" });
+      var go = el("button", { id: "start" }, "Start");
+      function begin() {
+        var nm = inp.value.trim();
+        if (nm.split(/\s+/).length < 2) { inp.focus(); inp.classList.add("wrong"); return; }
+        state = freshState(nm); pickVariant(); problemScreen();
+      }
+      go.onclick = begin;
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") begin(); });
+      row.appendChild(inp); row.appendChild(go); c.appendChild(row);
+      c.appendChild(el("p", { class: "small" }, "Enter your first and last name."));
+    }
+    app.appendChild(c);
+  }
+
+  function renderPart(part, k, host) {
+    var box = el("div", { class: "part" });
+    if (part.label) box.appendChild(el("div", { class: "label" }, part.label));
+    var name = "p" + k;
+    if (part.type === "schoice" || part.type === "mchoice") {
+      var ch = el("div", { class: "choices" });
+      part.choices.forEach(function (txt, i) {
+        var lab = el("label");
+        var inp = el("input", { type: part.type === "schoice" ? "radio" : "checkbox", name: name, value: String(i) });
+        lab.appendChild(inp); lab.appendChild(el("span", null, txt));
+        ch.appendChild(lab);
+      });
+      box.appendChild(ch);
+    } else {
+      var inp = el("input", { type: "text", name: name, autocomplete: "off", spellcheck: "false" });
+      box.appendChild(inp);
+      if (part.type === "num") {
+        var pv = el("span", { class: "preview" });
+        inp.addEventListener("input", function () {
+          var v = parseNumber(inp.value);
+          pv.textContent = inp.value.trim() === "" ? "" : (isNaN(v) ? "can't read this yet" : "= " + (+v.toPrecision(6)));
+        });
+        box.appendChild(pv);
+      }
+    }
+    host.appendChild(box);
+    return box;
+  }
+
+  function problemScreen() {
+    if (state.current === null) pickVariant();
+    var ex = EX[state.ex], v = ex.variants[state.current];
+    app.innerHTML = "";
+    var c = el("div", { class: "card" });
+    var top = el("div", { class: "topbar" });
+    var left = el("div");
+    left.appendChild(el("div", null, "<b>" + esc(DATA.title) + "</b>"));
+    left.appendChild(el("div", { class: "who" }, esc(state.name) +
+      (EX.length > 1 ? " · problem type " + (state.ex + 1) + " of " + EX.length : "")));
+    var dots = el("div", { class: "dots", title: "Progress" });
+    for (var d = 0; d < ex.goal; d++) dots.appendChild(el("span", { class: "dot" + (d < state.count ? " on" : "") }));
+    top.appendChild(left); top.appendChild(dots);
+    c.appendChild(top);
+
+    var q = el("div", { class: "question" }, v.question);
+    c.appendChild(q);
+
+    var slots = q.querySelectorAll(".ans-slot");
+    var boxes = v.parts.map(function (part, k) {
+      var host = c;
+      for (var s = 0; s < slots.length; s++) if (slots[s].getAttribute("data-k") === String(k + 1)) host = slots[s];
+      if (host !== c) host.classList.add("slot");
+      return renderPart(part, k, host);
+    });
+
+    var fb = el("div", { class: "feedback" });
+    var sol = el("div", { class: "solution" }, v.solution || "");
+    var actions = el("div", { class: "actions" });
+    var check = el("button", { id: "check" }, "Check");
+    var next = el("button", { id: "next", class: "hidden" }, "Next");
+    var showSol = el("button", { id: "showsol", class: "ghost hidden" }, "Show solution");
+    actions.appendChild(check); actions.appendChild(showSol); actions.appendChild(next);
+    c.appendChild(actions); c.appendChild(fb); c.appendChild(sol);
+    app.appendChild(c);
+    typeset(c);
+
+    function grade() {
+      var allRight = true, blank = false;
+      v.parts.forEach(function (part, k) {
+        var box = boxes[k], ok = false;
+        if (part.type === "schoice" || part.type === "mchoice") {
+          var ins = box.querySelectorAll("input");
+          var picked = Array.prototype.map.call(ins, function (i) { return i.checked; });
+          if (picked.every(function (x) { return !x; })) blank = true;
+          ok = picked.every(function (x, i) { return x === !!part.sol[i]; });
+          Array.prototype.forEach.call(ins, function (i, j) {
+            if (i.checked) i.parentNode.classList.add(part.sol[j] ? "right" : "wrong");
+          });
+        } else {
+          var t = box.querySelector("input");
+          if (t.value.trim() === "") blank = true;
+          if (part.type === "num") {
+            var x = parseNumber(t.value), target = Number(part.sol), tol = Number(part.tol) || 0;
+            ok = !isNaN(x) && Math.abs(x - target) <= tol + 1e-9 * Math.max(1, Math.abs(target));
+          } else {
+            var sols = [].concat(part.sol).map(function (z) { return String(z).trim().toLowerCase(); });
+            ok = sols.indexOf(t.value.trim().toLowerCase()) >= 0;
+          }
+          t.classList.add(ok ? "right" : "wrong");
+        }
+        if (!ok) allRight = false;
+      });
+      return { right: allRight, blank: blank };
+    }
+
+    function lockInputs() {
+      Array.prototype.forEach.call(c.querySelectorAll("input"), function (i) { i.disabled = true; });
+    }
+
+    function afterCheck(right) {
+      check.classList.add("hidden");
+      if (DATA.show_solution && v.solution) showSol.classList.remove("hidden");
+      next.classList.remove("hidden");
+      if (right) {
+        var done = state.count >= ex.goal;
+        fb.className = "feedback good";
+        fb.innerHTML = done ? "Correct! You've finished this problem type." : "Correct!";
+        next.textContent = done ? (state.ex + 1 < EX.length ? "Next problem type" : "See my score sheet") : "Next version";
+      } else {
+        fb.className = "feedback bad";
+        fb.innerHTML = "Not quite." + (DATA.streak && ex.goal > 1 ? " Your streak starts over." : "") +
+          " Look at the solution if it helps, then try a new version.";
+        next.textContent = "Try a new version";
+      }
+      next.focus();
+    }
+
+    check.onclick = function () {
+      var g = grade();
+      if (g.blank) {
+        fb.className = "feedback bad"; fb.innerHTML = "Answer every part before checking.";
+        Array.prototype.forEach.call(c.querySelectorAll(".right,.wrong"), function (n) { n.classList.remove("right", "wrong"); });
+        return;
+      }
+      lockInputs();
+      state.attempts[state.ex]++;
+      if (g.right) { state.correct[state.ex]++; state.count++; }
+      else if (DATA.streak) state.count = 0;
+      state.checked = true;
+      state.lastRight = g.right;
+      save(state);
+      var dotEls = dots.querySelectorAll(".dot");
+      for (var i = 0; i < dotEls.length; i++) dotEls[i].className = "dot" + (i < state.count ? " on" : "");
+      afterCheck(g.right);
+    };
+    showSol.onclick = function () { sol.style.display = "block"; typeset(sol); showSol.classList.add("hidden"); };
+    next.onclick = function () {
+      if (state.count >= ex.goal) {
+        if (state.ex + 1 < EX.length) { state.ex++; state.count = 0; pickVariant(); problemScreen(); }
+        else { state.finished = Date.now(); state.current = null; save(state); winScreen(); }
+      } else { pickVariant(); problemScreen(); }
+    };
+    c.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !check.classList.contains("hidden")) { e.preventDefault(); check.click(); }
+    });
+
+    // a page reload after checking: show the result again instead of a fresh variant
+    if (state.checked) {
+      lockInputs();
+      fb.className = "feedback " + (state.lastRight ? "good" : "bad");
+      afterCheck(state.lastRight);
+    } else {
+      var first = c.querySelector("input"); if (first) first.focus();
+    }
+  }
+
+  function winScreen() {
+    var fin = new Date(state.finished), stamp = minuteStamp(fin);
+    var code = makeCode(state.name, stamp);
+    var mins = Math.max(1, Math.round((state.finished - state.started) / 60000));
+    app.innerHTML = "";
+    var c = el("div", { class: "card win" });
+    c.appendChild(el("div", { style: "font-size:2.4rem" }, "&#127881;"));
+    c.appendChild(el("h1", null, "Done!"));
+    c.appendChild(el("p", null, "<b>" + esc(state.name) + "</b> completed <b>" + esc(DATA.title) + "</b>"));
+    var t = el("table");
+    t.appendChild(el("tr", null, "<th>Problem type</th><th>Correct</th><th>Attempts</th>"));
+    EX.forEach(function (ex, i) {
+      t.appendChild(el("tr", null, "<td>" + (i + 1) + ". " + esc(ex.name || ("Problem " + (i + 1))) +
+        "</td><td>" + state.correct[i] + "</td><td>" + state.attempts[i] + "</td>"));
+    });
+    c.appendChild(t);
+    c.appendChild(el("div", { class: "stamp" }, "Finished " + fin.toLocaleString([], {
+      weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) +
+      " · about " + mins + " min"));
+    c.appendChild(el("div", { class: "small", style: "margin-top:14px" }, "Verification code"));
+    c.appendChild(el("div", { class: "code", id: "vcode" }, code));
+    c.appendChild(el("p", { class: "small" }, "Take a screenshot of this whole box and submit it."));
+    var again = el("button", { class: "ghost" }, "Practice again");
+    again.onclick = function () {
+      if (confirm("Start a new run? Your score sheet will be replaced.")) { clearSaved(); startScreen(); }
+    };
+    var a = el("div", { class: "actions", style: "justify-content:center" }); a.appendChild(again);
+    c.appendChild(a);
+    app.appendChild(c);
+  }
+
+  /* ---------- teacher check: open the page with #verify ---------- */
+  function verifyScreen() {
+    app.innerHTML = "";
+    var c = el("div", { class: "card" });
+    c.appendChild(el("h1", null, "Check a score sheet"));
+    c.appendChild(el("p", { class: "sub" }, esc(DATA.title) +
+      ": enter the student's name and the finish time from the screenshot."));
+    var nm = el("input", { type: "text", placeholder: "Name as shown" });
+    var dt = el("input", { type: "datetime-local" });
+    var cd = el("input", { type: "text", placeholder: "Code, e.g. 1A2B-3C4D" });
+    var out = el("p");
+    var btn = el("button", null, "Check");
+    btn.onclick = function () {
+      var expect = makeCode(nm.value, dt.value.slice(0, 16));
+      var given = cd.value.trim().toUpperCase().replace(/\s/g, "");
+      if (given.indexOf("-") < 0 && given.length === 8) given = given.slice(0, 4) + "-" + given.slice(4);
+      out.innerHTML = given === expect ? "&#9989; The code matches." :
+        "&#10060; The code doesn't match. (Check the name spelling and the exact minute.)";
+    };
+    [nm, dt, cd].forEach(function (x) { var r = el("div", { class: "actions" }); r.appendChild(x); c.appendChild(r); });
+    var r2 = el("div", { class: "actions" }); r2.appendChild(btn); c.appendChild(r2);
+    c.appendChild(out);
+    app.appendChild(c);
+  }
+
+  if (location.hash === "#verify") verifyScreen(); else startScreen();
+})();
+</script>
+</body>
+</html>
