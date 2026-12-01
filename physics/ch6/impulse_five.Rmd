@@ -1,0 +1,77 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup: F dt = m (v2 - v1), one of the five unknown (+ = East) ----
+## About half the versions reverse direction. Built backward from friendly values.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
+sgn  <- function(x) if (x > 0) paste0("+", fmt(x)) else if (x < 0) paste0("-", fmt(-x)) else "0"
+par_s <- function(x) if (x < 0) paste0("(", sgn(x), ")") else sgn(x)
+nice <- function(x) abs(x * 100 - round(x * 100)) < 1e-9          # at most 2 decimal places
+units <- c("kg", "m/s", "m/s²", "N", "s", "kg·m/s (same as N·s)")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+repeat {
+  m  <- pick(c(0.05, 0.1, 0.2, 0.4, 0.5, 1, 2, 4, 5, 10, 20, 50, 100, 1000))
+  dt <- pick(c(0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 4, 5))
+  s1 <- pick(c(-1, 1)); v1 <- s1 * pick(1:25)
+  v2 <- if (runif(1) < 0.5) -s1 * pick(1:25) else s1 * pick(0:25)
+  F  <- m * (v2 - v1) / dt
+  if (v2 != v1 && nice(F) && abs(F) >= 1 && abs(F) <= 20000) break
+}
+dv <- v2 - v1
+unk <- pick(c("F", "dt", "m", "v1", "v2"))
+giv <- c(F  = paste0("$F = ", sgn(F), "$ N"),
+         dt = paste0("$\\Delta t = ", fmt(dt), "$ s"),
+         m  = paste0("$m = ", fmt(m), "$ kg"),
+         v1 = paste0("$v_1 = ", sgn(v1), "$ m/s"),
+         v2 = paste0("$v_2 = ", sgn(v2), "$ m/s"))
+target <- c(F = "the average force, $F$", dt = "the time, $\\Delta t$", m = "the mass, $m$",
+            v1 = "the velocity before, $v_1$", v2 = "the velocity after, $v_2$")[unk]
+lhs <- c(F = "F", dt = "\\Delta t", m = "m", v1 = "v_1", v2 = "v_2")[unk]
+ans <- c(F = F, dt = dt, m = m, v1 = v1, v2 = v2)[[unk]]
+u   <- c(F = "N", dt = "s", m = "kg", v1 = "m/s", v2 = "m/s")[[unk]]
+dvtxt <- paste0("(", sgn(v2), " - ", par_s(v1), ")")
+work <- switch(unk,
+  F  = paste0("F = \\frac{m\\,(v_2 - v_1)}{\\Delta t} = \\frac{", fmt(m), " \\times ", dvtxt, "}{", fmt(dt), "} = ", sgn(F), "\\text{ N}"),
+  dt = paste0("\\Delta t = \\frac{m\\,(v_2 - v_1)}{F} = \\frac{", fmt(m), " \\times ", dvtxt, "}{", par_s(F), "} = ", fmt(dt), "\\text{ s}"),
+  m  = paste0("m = \\frac{F\\,\\Delta t}{v_2 - v_1} = \\frac{", par_s(F), " \\times ", fmt(dt), "}{", dvtxt, "} = ", fmt(m), "\\text{ kg}"),
+  v1 = paste0("\\Delta v = \\frac{F\\,\\Delta t}{m} = ", sgn(dv), "\\text{ m/s, so } v_1 = v_2 - \\Delta v = ", sgn(v2), " - ", par_s(dv), " = ", sgn(v1), "\\text{ m/s}"),
+  v2 = paste0("\\Delta v = \\frac{F\\,\\Delta t}{m} = ", sgn(dv), "\\text{ m/s, so } v_2 = v_1 + \\Delta v = ", sgn(v1), " + ", par_s(dv), " = ", sgn(v2), "\\text{ m/s}"))
+```
+
+Question
+========
+
+**Sign convention: + means East, − means West.**
+
+$$F\,\Delta t = m\,(v_2 - v_1)$$
+
+`r paste(giv[names(giv) != unk], collapse = ", $\\quad$ ")`
+
+Find `r target`.
+
+$`r lhs` =$ ##ANSWER1## ##ANSWER2##
+
+Answerlist
+----------
+* answer
+* kg
+* m/s
+* m/s²
+* N
+* s
+* kg·m/s (same as N·s)
+
+Solution
+========
+
+$$`r work`$$
+
+`r if (unk %in% c("v1", "v2")) "Keep the sign: positive means moving East, negative means moving West." else ""`
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice
+exsolution: `r ans`|`r unit_sol(u)`
+extol: 0.001|0
+exname: Impulse: F Δt = m (v₂ − v₁)

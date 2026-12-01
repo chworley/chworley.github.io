@@ -1,0 +1,50 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup: p = m v with a signed velocity (+ = East) ----------------
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
+sgn  <- function(x) if (x > 0) paste0("+", fmt(x)) else if (x < 0) paste0("-", fmt(-x)) else "0"
+par_s <- function(x) if (x < 0) paste0("(", sgn(x), ")") else sgn(x)
+nice <- function(x) abs(x * 100 - round(x * 100)) < 1e-9          # at most 2 decimal places
+units <- c("kg", "m/s", "m/s²", "N", "s", "kg·m/s (same as N·s)")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+m <- pick(c(0.5, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 20, 40, 50, 60, 80))
+v <- pick(c(-25:-1, 1:25))
+p <- m * v
+```
+
+Question
+========
+
+**Sign convention: + means East, − means West.**
+
+$m = `r fmt(m)`$ kg, $\quad v = `r sgn(v)`$ m/s
+
+Find the momentum.
+
+$p =$ ##ANSWER1## ##ANSWER2##
+
+Answerlist
+----------
+* $p$
+* kg
+* m/s
+* m/s²
+* N
+* s
+* kg·m/s (same as N·s)
+
+Solution
+========
+
+$p = m \times v = `r fmt(m)` \times `r par_s(v)` = `r sgn(p)`$ kg·m/s
+
+The sign matches the velocity: `r if (p > 0) "positive, so the momentum points East" else "negative, so the momentum points West"`.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice
+exsolution: `r p`|`r unit_sol("kg·m/s (same as N·s)")`
+extol: 0.001|0
+exname: Momentum

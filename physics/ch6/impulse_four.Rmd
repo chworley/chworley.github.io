@@ -1,0 +1,72 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup: F dt = m dv, one of the four unknown (+ = East) -----------
+## Built backward from friendly values so every answer is a short decimal.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
+sgn  <- function(x) if (x > 0) paste0("+", fmt(x)) else if (x < 0) paste0("-", fmt(-x)) else "0"
+par_s <- function(x) if (x < 0) paste0("(", sgn(x), ")") else sgn(x)
+nice <- function(x) abs(x * 100 - round(x * 100)) < 1e-9          # at most 2 decimal places
+units <- c("kg", "m/s", "m/s²", "N", "s", "kg·m/s (same as N·s)")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+repeat {
+  m  <- pick(c(0.05, 0.1, 0.15, 0.2, 0.4, 0.5, 1, 2, 4, 5, 10, 20, 50, 70, 100, 1000))
+  dt <- pick(c(0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 4, 5))
+  dv <- pick(c(-30:-1, 1:30))
+  F  <- m * dv / dt
+  if (nice(F) && abs(F) >= 1 && abs(F) <= 20000) break
+}
+unk <- pick(c("F", "dt", "m", "dv"))
+giv <- c(F  = paste0("$F = ", sgn(F), "$ N"),
+         dt = paste0("$\\Delta t = ", fmt(dt), "$ s"),
+         m  = paste0("$m = ", fmt(m), "$ kg"),
+         dv = paste0("$\\Delta v = ", sgn(dv), "$ m/s (change in velocity)"))
+target <- c(F = "the average force, $F$", dt = "the time, $\\Delta t$", m = "the mass, $m$",
+            dv = "the change in velocity, $\\Delta v$")[unk]
+lhs <- c(F = "F", dt = "\\Delta t", m = "m", dv = "\\Delta v")[unk]
+ans <- c(F = F, dt = dt, m = m, dv = dv)[[unk]]
+u   <- c(F = "N", dt = "s", m = "kg", dv = "m/s")[[unk]]
+work <- switch(unk,
+  F  = paste0("F = \\frac{m\\,\\Delta v}{\\Delta t} = \\frac{", fmt(m), " \\times ", par_s(dv), "}{", fmt(dt), "} = ", sgn(F), "\\text{ N}"),
+  dt = paste0("\\Delta t = \\frac{m\\,\\Delta v}{F} = \\frac{", fmt(m), " \\times ", par_s(dv), "}{", par_s(F), "} = ", fmt(dt), "\\text{ s}"),
+  m  = paste0("m = \\frac{F\\,\\Delta t}{\\Delta v} = \\frac{", par_s(F), " \\times ", fmt(dt), "}{", par_s(dv), "} = ", fmt(m), "\\text{ kg}"),
+  dv = paste0("\\Delta v = \\frac{F\\,\\Delta t}{m} = \\frac{", par_s(F), " \\times ", fmt(dt), "}{", fmt(m), "} = ", sgn(dv), "\\text{ m/s}"))
+```
+
+Question
+========
+
+**Sign convention: + means East, − means West.**
+
+$$F\,\Delta t = m\,\Delta v \qquad (\Delta v \text{ is the change in velocity})$$
+
+`r paste(giv[names(giv) != unk], collapse = ", $\\quad$ ")`
+
+Find `r target`.
+
+$`r lhs` =$ ##ANSWER1## ##ANSWER2##
+
+Answerlist
+----------
+* answer
+* kg
+* m/s
+* m/s²
+* N
+* s
+* kg·m/s (same as N·s)
+
+Solution
+========
+
+$$`r work`$$
+
+`r if (unk %in% c("F", "dv")) "Keep the sign: a positive answer points East, and a negative answer points West." else "Time and mass are always positive. The signs of $F$ and $\\Delta v$ match, so they cancel."`
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice
+exsolution: `r ans`|`r unit_sol(u)`
+extol: 0.001|0
+exname: Impulse: F Δt = m Δv

@@ -1,0 +1,68 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup: change in velocity and change in momentum (+ = East) ------
+## About half the versions reverse direction; some end at rest.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
+sgn  <- function(x) if (x > 0) paste0("+", fmt(x)) else if (x < 0) paste0("-", fmt(-x)) else "0"
+par_s <- function(x) if (x < 0) paste0("(", sgn(x), ")") else sgn(x)
+nice <- function(x) abs(x * 100 - round(x * 100)) < 1e-9          # at most 2 decimal places
+units <- c("kg", "m/s", "m/s²", "N", "s", "kg·m/s (same as N·s)")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+m <- pick(c(0.5, 1, 2, 3, 4, 5, 6, 8, 10, 20, 50))
+kind <- pick(c("reverse", "reverse", "same", "stop"))
+repeat {
+  s1 <- pick(c(-1, 1)); a <- pick(2:20); b <- pick(2:20)
+  v1 <- s1 * a
+  v2 <- switch(kind, reverse = -s1 * b, same = s1 * b, stop = 0)
+  if (v2 != v1) break
+}
+dv <- v2 - v1; dp <- m * dv
+```
+
+Question
+========
+
+**Sign convention: + means East, − means West.**
+
+$m = `r fmt(m)`$ kg, $\quad v_1 = `r sgn(v1)`$ m/s (before), $\quad v_2 = `r sgn(v2)`$ m/s (after)
+
+Find the change in velocity, $\Delta v = v_2 - v_1$, and the change in momentum, $\Delta p = m\,\Delta v$.
+
+$\Delta v =$ ##ANSWER1## ##ANSWER2##
+
+$\Delta p =$ ##ANSWER3## ##ANSWER4##
+
+Answerlist
+----------
+* $\Delta v$
+* kg
+* m/s
+* m/s²
+* N
+* s
+* kg·m/s (same as N·s)
+* $\Delta p$
+* kg
+* m/s
+* m/s²
+* N
+* s
+* kg·m/s (same as N·s)
+
+Solution
+========
+
+Change in velocity: $\Delta v = v_2 - v_1 = `r sgn(v2)` - `r par_s(v1)` = `r sgn(dv)`$ m/s
+
+Change in momentum: $\Delta p = m\,\Delta v = `r fmt(m)` \times `r par_s(dv)` = `r sgn(dp)`$ kg·m/s
+
+`r if (sign(v1) * sign(v2) < 0) "The object reversed direction, so the change in velocity is bigger than either speed: the speeds add." else ""`
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice|num|schoice
+exsolution: `r dv`|`r unit_sol("m/s")`|`r dp`|`r unit_sol("kg·m/s (same as N·s)")`
+extol: 0.001|0|0.001|0
+exname: Change in momentum
