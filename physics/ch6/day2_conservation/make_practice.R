@@ -2,7 +2,7 @@ source("exams2practice.R")
 
 
 exams2practice(c("stick_together.Rmd","find_vBf.Rmd"),locked = F,examples = 3,
-               n = 50, goal = c(4,4),retry = F,mixed = 5,
+               n = 200, goal = c(3,3),retry = F,mixed = 6,
                title = "Conservation of Momentum",
                password_file = "C://Users/cworley/OneDrive - The Williston Northampton School/Documents/psswrd/pw.txt")
 
