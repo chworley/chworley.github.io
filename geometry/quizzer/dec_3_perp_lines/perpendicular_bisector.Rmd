@@ -1,0 +1,93 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup ---------------------------------------------------------
+## Two lattice points A and B. The answer is the perpendicular bisector of AB:
+##   2(bx - ax) x + 2(by - ay) y = (bx^2 + by^2) - (ax^2 + ay^2),
+## stored as "line:A,B,C" (A x + B y + C = 0), so students can type any
+## equivalent equation. Sometimes AB is horizontal or vertical.
+
+pick <- function(x) x[sample.int(length(x), 1L)]
+pickl <- function(x) x[[sample.int(length(x), 1L)]]   # one element of a list
+gcd <- function(a, b) if (b == 0) abs(a) else gcd(b, a %% b)
+
+## a fraction num/den as LaTeX, reduced
+frac <- function(num, den) {
+  if (den < 0) { num <- -num; den <- -den }
+  g <- gcd(abs(num), den); num <- num / g; den <- den / g
+  if (den == 1) return(as.character(num))
+  paste0(if (num < 0) "-" else "", "\\frac{", abs(num), "}{", den, "}")
+}
+## "x - 3", "x + \frac{1}{2}", or "x" for var minus (num/den)
+shift <- function(var, num, den) {
+  if (num == 0) return(var)
+  if (num * den > 0) paste0(var, " - ", frac(abs(num), abs(den))) else paste0(var, " + ", frac(abs(num), abs(den)))
+}
+## "y = -\frac{1}{2}x + 3" from slope mn/md and intercept kn/kd
+slope_intercept <- function(mn, md, kn, kd) {
+  mt <- frac(mn, md)
+  mx <- if (mt == "1") "x" else if (mt == "-1") "-x" else paste0(mt, "x")
+  if (kn == 0) return(paste0("y = ", mx))
+  paste0("y = ", mx, if (kn * kd > 0) " + " else " - ", frac(abs(kn), abs(kd)))
+}
+
+kind <- pick(c(rep("slanted", 7), "horizontal", "horizontal", "vertical"))
+repeat {
+  ax <- pick(-7:7); ay <- pick(-7:7)
+  dx <- switch(kind, slanted = pick(c(-8:-1, 1:8)), horizontal = pick(c(-10:-2, 2:10)), vertical = 0)
+  dy <- switch(kind, slanted = pick(c(-8:-1, 1:8)), horizontal = 0, vertical = pick(c(-10:-2, 2:10)))
+  bx <- ax + dx; by <- ay + dy
+  if (max(abs(c(bx, by))) <= 9) break
+}
+sx <- ax + bx; sy <- ay + by             # midpoint = (sx/2, sy/2)
+
+## A x + B y + C = 0, in lowest terms
+cA <- 2 * dx; cB <- 2 * dy; cC <- -((bx^2 + by^2) - (ax^2 + ay^2))
+g <- gcd(gcd(abs(cA), abs(cB)), abs(cC))
+cA <- cA / g; cB <- cB / g; cC <- cC / g
+
+labs <- pickl(list(c("A", "B"), c("P", "Q"), c("M", "N"), c("J", "K")))
+pt1 <- paste0(labs[1], " = (", ax, ", ", ay, ")")
+pt2 <- paste0(labs[2], " = (", bx, ", ", by, ")")
+seg <- paste0(labs, collapse = "")
+
+phrasing <- pick(c("bisector", "equidistant"))
+question <- if (phrasing == "bisector") {
+  paste0("Find an equation of the perpendicular bisector of segment $", seg, "$, where $", pt1, "$ and $", pt2, "$.")
+} else {
+  paste0("The points that are the same distance from $", pt1, "$ and $", pt2,
+    "$ form a line. Find an equation of that line.")
+}
+
+mid <- paste0("\\left(", frac(sx, 2), ", ", frac(sy, 2), "\\right)")
+steps <- if (kind == "horizontal") {
+  paste0("Segment $", seg, "$ is horizontal, so its perpendicular bisector is the vertical line through the midpoint $",
+    mid, "$: $$x = ", frac(sx, 2), "$$")
+} else if (kind == "vertical") {
+  paste0("Segment $", seg, "$ is vertical, so its perpendicular bisector is the horizontal line through the midpoint $",
+    mid, "$: $$y = ", frac(sy, 2), "$$")
+} else {
+  paste0("The midpoint of $", seg, "$ is $", mid, "$. The slope of $", seg, "$ is $", frac(dy, dx),
+    "$, so the perpendicular slope is $", frac(-dx, dy), "$. The perpendicular bisector goes through the midpoint with that slope:",
+    "$$", shift("y", sy, 2), " = ", frac(-dx, dy), "\\left(", shift("x", sx, 2), "\\right)$$",
+    "which is the same line as $", slope_intercept(-dx, dy, sy * dy + dx * sx, 2 * dy), "$.")
+}
+```
+
+Question
+========
+
+`r question`
+
+Type the equation in any form, like `y - 3 = 2(x + 1)`, `y = -x/2 + 4`, or `2x + y = 7`.
+
+Solution
+========
+
+`r steps`
+
+Any equation of this same line is correct. Every point on it is the same distance from $`r labs[1]`$ and $`r labs[2]`$.
+
+Meta-information
+================
+extype: string
+exsolution: line:`r cA`,`r cB`,`r cC`
+exname: Perpendicular bisector equation

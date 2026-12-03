@@ -1,0 +1,89 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup: two objects collide and bounce apart; find total momentum and vBf (+ = East) ----
+## Realism checks: A starts West of B and they approach (vAi > vBi); A is pushed West (vAf < vAi);
+## they separate afterward (vBf > vAf); kinetic energy does not increase.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
+sgn  <- function(x) if (x > 0) paste0("+", fmt(x)) else if (x < 0) paste0("-", fmt(-x)) else "0"
+par_s <- function(x) if (x < 0) paste0("(", sgn(x), ")") else sgn(x)
+nice <- function(x) abs(x * 10 - round(x * 10)) < 1e-9            # at most 1 decimal place
+units <- c("kg", "m/s", "m/s²", "N", "s", "kg·m/s (same as N·s)")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+ctx <- list(
+  list(text = "Two lab carts collide and bounce apart.",
+       m = c(0.5, 1, 1.5, 2, 3, 4), v = -6:6),
+  list(text = "Two bumper cars (with riders) collide and bounce apart.",
+       m = seq(150, 300, by = 25), v = -5:5),
+  list(text = "Two ice skaters bump into each other and bounce apart.",
+       m = seq(30, 90, by = 5), v = -5:5),
+  list(text = "Two balls collide head-on and bounce apart.",
+       m = c(0.1, 0.2, 0.25, 0.4, 0.5, 0.6), v = -10:10))
+
+cx <- ctx[[sample.int(length(ctx), 1L)]]            # every setting equally likely (use [[ ]] on a list)
+repeat {
+  mA  <- pick(cx$m); mB <- pick(cx$m)
+  vAi <- pick(cx$v); vBi <- pick(cx$v); vAf <- pick(cx$v)
+  p   <- mA * vAi + mB * vBi
+  vBf <- (p - mA * vAf) / mB
+  KEi <- mA * vAi^2 + mB * vBi^2; KEf <- mA * vAf^2 + mB * vBf^2   # (x 1/2 on both sides)
+  if (vAi > vBi && vAf < vAi && vBf > vAf && KEf <= KEi + 1e-9 && nice(vBf)) break
+}
+rest <- p - mA * vAf
+```
+
+Question
+========
+
+**Sign convention: + means East, − means West.**
+
+`r cx$text` Object A starts West of object B.
+
+$m_A = `r fmt(mA)`$ kg, $\quad v_{Ai} = `r sgn(vAi)`$ m/s, $\quad m_B = `r fmt(mB)`$ kg, $\quad v_{Bi} = `r sgn(vBi)`$ m/s
+
+After the collision: $\quad v_{Af} = `r sgn(vAf)`$ m/s
+
+$$m_A v_{Ai} + m_B v_{Bi} = m_A v_{Af} + m_B v_{Bf}$$
+
+Total momentum before: ##ANSWER1## ##ANSWER2##
+
+$v_{Bf} =$ ##ANSWER3## ##ANSWER4##
+
+Answerlist
+----------
+* total momentum
+* kg
+* m/s
+* m/s²
+* N
+* s
+* kg·m/s (same as N·s)
+* vBf
+* kg
+* m/s
+* m/s²
+* N
+* s
+* kg·m/s (same as N·s)
+
+Solution
+========
+
+Total momentum before:
+$$`r fmt(mA)` \times `r par_s(vAi)` + `r fmt(mB)` \times `r par_s(vBi)` = `r sgn(p)` \text{ kg·m/s}$$
+
+The total after is the same:
+$$`r fmt(mA)` \times `r par_s(vAf)` + `r fmt(mB)`\,v_{Bf} = `r sgn(p)`$$
+
+Subtract A's momentum after, then divide by B's mass:
+$$`r fmt(mB)`\,v_{Bf} = `r sgn(p)` - `r par_s(mA * vAf)` = `r sgn(rest)`, \quad v_{Bf} = \frac{`r sgn(rest)`}{`r fmt(mB)`} = `r sgn(vBf)` \text{ m/s}$$
+
+Check: after the collision, A ($`r sgn(vAf)`$ m/s) is not moving East faster than B ($`r sgn(vBf)`$ m/s), so they separate.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice|num|schoice
+exsolution: `r fmt(p)`|`r unit_sol("kg·m/s (same as N·s)")`|`r fmt(vBf)`|`r unit_sol("m/s")`
+extol: 0.001|0|0.001|0
+exname: Bounce apart: find vBf

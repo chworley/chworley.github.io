@@ -1,0 +1,200 @@
+alternate exterior,same-side interior,corresponding,alternate interior,4
+same-side exterior,vertical,alternate interior,same-side interior,2
+alternate interior,corresponding,same-side interior,vertical,3
+corresponding,vertical,same-side interior,same-side exterior,1
+alternate interior,vertical,corresponding,same-side exterior,3
+same-side exterior,corresponding,alternate exterior,same-side interior,3
+vertical,same-side exterior,same-side interior,corresponding,2
+same-side exterior,same-side interior,alternate exterior,corresponding,3
+alternate interior,vertical,same-side exterior,corresponding,4
+vertical,same-side interior,alternate exterior,alternate interior,1
+corresponding,same-side exterior,alternate interior,same-side interior,4
+same-side interior,same-side exterior,alternate exterior,alternate interior,2
+alternate exterior,same-side interior,corresponding,vertical,3
+vertical,alternate interior,alternate exterior,same-side exterior,2
+same-side exterior,vertical,alternate interior,alternate exterior,1
+same-side exterior,alternate interior,vertical,alternate exterior,3
+same-side interior,corresponding,same-side exterior,alternate exterior,1
+vertical,alternate interior,corresponding,same-side exterior,2
+same-side exterior,alternate exterior,vertical,same-side interior,4
+vertical,alternate exterior,alternate interior,corresponding,4
+vertical,corresponding,alternate interior,same-side interior,1
+corresponding,same-side interior,alternate exterior,same-side exterior,4
+vertical,corresponding,alternate interior,alternate exterior,1
+corresponding,same-side exterior,vertical,alternate exterior,2
+same-side interior,same-side exterior,corresponding,alternate interior,2
+vertical,corresponding,alternate interior,alternate exterior,3
+alternate interior,vertical,same-side interior,corresponding,4
+same-side exterior,alternate interior,corresponding,alternate exterior,2
+alternate exterior,vertical,alternate interior,same-side interior,3
+alternate interior,alternate exterior,corresponding,same-side exterior,4
+alternate exterior,alternate interior,same-side interior,vertical,2
+corresponding,same-side interior,alternate exterior,same-side exterior,4
+vertical,corresponding,alternate exterior,same-side exterior,2
+same-side exterior,same-side interior,alternate interior,alternate exterior,2
+same-side interior,alternate exterior,alternate interior,vertical,3
+alternate exterior,vertical,same-side exterior,alternate interior,2
+alternate interior,alternate exterior,same-side exterior,same-side interior,4
+same-side interior,same-side exterior,alternate exterior,corresponding,2
+vertical,alternate exterior,same-side exterior,corresponding,1
+vertical,corresponding,same-side interior,alternate exterior,4
+corresponding,vertical,alternate interior,alternate exterior,1
+same-side interior,alternate interior,same-side exterior,alternate exterior,3
+same-side exterior,corresponding,alternate interior,same-side interior,1
+same-side interior,alternate interior,same-side exterior,vertical,4
+alternate exterior,corresponding,vertical,same-side interior,1
+same-side exterior,vertical,alternate interior,alternate exterior,1
+corresponding,alternate exterior,same-side exterior,alternate interior,1
+alternate interior,same-side interior,same-side exterior,alternate exterior,4
+alternate interior,corresponding,vertical,same-side interior,1
+alternate interior,vertical,same-side exterior,same-side interior,3
+same-side interior,alternate interior,vertical,corresponding,4
+same-side interior,alternate interior,same-side exterior,corresponding,3
+same-side interior,alternate interior,vertical,corresponding,3
+same-side interior,corresponding,vertical,alternate interior,3
+same-side exterior,corresponding,same-side interior,vertical,1
+alternate exterior,alternate interior,corresponding,vertical,4
+alternate exterior,alternate interior,same-side interior,same-side exterior,4
+vertical,corresponding,same-side interior,alternate exterior,4
+alternate exterior,vertical,alternate interior,same-side interior,3
+same-side exterior,alternate interior,alternate exterior,corresponding,1
+alternate interior,same-side interior,alternate exterior,same-side exterior,2
+corresponding,same-side interior,same-side exterior,alternate interior,2
+same-side exterior,same-side interior,vertical,alternate exterior,4
+corresponding,alternate exterior,same-side interior,vertical,1
+alternate exterior,same-side interior,vertical,corresponding,2
+corresponding,same-side interior,alternate exterior,vertical,2
+alternate interior,same-side exterior,alternate exterior,vertical,1
+alternate exterior,alternate interior,same-side exterior,vertical,2
+vertical,alternate exterior,corresponding,alternate interior,4
+alternate interior,same-side interior,corresponding,same-side exterior,3
+alternate exterior,vertical,same-side interior,alternate interior,3
+alternate exterior,same-side exterior,same-side interior,corresponding,2
+alternate exterior,corresponding,alternate interior,same-side exterior,3
+alternate interior,corresponding,same-side exterior,same-side interior,4
+same-side interior,corresponding,alternate interior,vertical,4
+same-side interior,corresponding,alternate interior,vertical,1
+vertical,alternate exterior,same-side interior,same-side exterior,2
+same-side interior,vertical,alternate interior,same-side exterior,4
+same-side exterior,alternate exterior,vertical,corresponding,1
+same-side interior,corresponding,alternate interior,same-side exterior,3
+alternate exterior,same-side exterior,corresponding,same-side interior,4
+same-side exterior,same-side interior,corresponding,alternate interior,3
+same-side exterior,corresponding,same-side interior,vertical,4
+alternate interior,vertical,same-side interior,same-side exterior,2
+alternate exterior,alternate interior,vertical,corresponding,2
+corresponding,vertical,alternate exterior,same-side interior,4
+same-side interior,alternate interior,corresponding,alternate exterior,2
+same-side interior,corresponding,same-side exterior,vertical,3
+alternate exterior,same-side exterior,alternate interior,same-side interior,3
+vertical,same-side interior,corresponding,alternate exterior,1
+same-side exterior,alternate exterior,vertical,corresponding,1
+corresponding,alternate interior,vertical,same-side interior,4
+alternate exterior,alternate interior,vertical,same-side interior,2
+vertical,same-side exterior,alternate exterior,alternate interior,2
+same-side interior,alternate exterior,same-side exterior,corresponding,1
+alternate interior,corresponding,same-side exterior,vertical,4
+corresponding,vertical,alternate interior,same-side exterior,3
+same-side interior,corresponding,alternate exterior,alternate interior,3
+corresponding,vertical,same-side exterior,alternate interior,3
+same-side exterior,vertical,alternate exterior,same-side interior,1
+alternate interior,alternate exterior,same-side interior,corresponding,2
+alternate interior,vertical,same-side exterior,alternate exterior,4
+same-side exterior,alternate exterior,vertical,same-side interior,1
+same-side interior,alternate interior,same-side exterior,vertical,4
+same-side interior,alternate exterior,same-side exterior,corresponding,4
+alternate interior,vertical,same-side exterior,alternate exterior,3
+alternate exterior,same-side interior,same-side exterior,vertical,1
+alternate interior,same-side exterior,same-side interior,corresponding,4
+vertical,corresponding,alternate exterior,alternate interior,3
+corresponding,same-side interior,vertical,alternate interior,4
+corresponding,vertical,same-side interior,alternate interior,1
+same-side interior,alternate exterior,alternate interior,vertical,2
+vertical,alternate exterior,corresponding,same-side exterior,3
+corresponding,same-side interior,alternate interior,alternate exterior,1
+alternate exterior,same-side exterior,same-side interior,corresponding,1
+corresponding,alternate exterior,same-side exterior,alternate interior,3
+corresponding,same-side exterior,alternate interior,vertical,4
+vertical,alternate exterior,same-side interior,alternate interior,1
+same-side exterior,vertical,alternate exterior,alternate interior,3
+same-side exterior,alternate interior,vertical,same-side interior,1
+same-side interior,same-side exterior,vertical,alternate exterior,3
+alternate exterior,corresponding,alternate interior,same-side interior,3
+corresponding,alternate interior,vertical,same-side exterior,1
+alternate interior,corresponding,alternate exterior,vertical,2
+same-side interior,same-side exterior,corresponding,vertical,2
+corresponding,same-side interior,same-side exterior,alternate exterior,2
+alternate interior,same-side interior,same-side exterior,vertical,3
+vertical,corresponding,same-side interior,same-side exterior,2
+alternate exterior,same-side interior,same-side exterior,vertical,4
+vertical,alternate interior,corresponding,alternate exterior,1
+alternate interior,same-side exterior,corresponding,vertical,3
+alternate exterior,same-side interior,same-side exterior,vertical,1
+same-side interior,same-side exterior,alternate exterior,alternate interior,3
+same-side exterior,vertical,same-side interior,alternate interior,4
+same-side exterior,alternate interior,vertical,alternate exterior,2
+alternate exterior,vertical,alternate interior,same-side exterior,4
+same-side exterior,alternate interior,alternate exterior,same-side interior,2
+alternate exterior,same-side exterior,vertical,corresponding,3
+alternate exterior,same-side interior,corresponding,vertical,4
+vertical,same-side interior,same-side exterior,alternate exterior,1
+corresponding,alternate interior,alternate exterior,same-side exterior,2
+same-side exterior,vertical,alternate interior,corresponding,4
+alternate exterior,vertical,alternate interior,same-side interior,4
+vertical,same-side interior,corresponding,same-side exterior,2
+alternate exterior,alternate interior,corresponding,same-side interior,1
+corresponding,vertical,same-side exterior,alternate interior,4
+same-side interior,vertical,same-side exterior,alternate exterior,2
+corresponding,alternate interior,same-side interior,same-side exterior,4
+alternate interior,vertical,alternate exterior,same-side interior,1
+vertical,same-side exterior,alternate interior,same-side interior,4
+corresponding,alternate interior,same-side exterior,same-side interior,4
+alternate exterior,same-side interior,vertical,alternate interior,1
+alternate exterior,alternate interior,same-side exterior,corresponding,2
+corresponding,same-side exterior,alternate interior,same-side interior,1
+vertical,same-side exterior,alternate exterior,alternate interior,4
+alternate interior,same-side interior,alternate exterior,same-side exterior,4
+alternate interior,same-side exterior,same-side interior,corresponding,4
+alternate interior,same-side exterior,corresponding,alternate exterior,1
+same-side exterior,alternate interior,vertical,same-side interior,3
+same-side exterior,alternate interior,corresponding,alternate exterior,2
+same-side interior,corresponding,alternate exterior,vertical,3
+corresponding,alternate interior,same-side exterior,alternate exterior,2
+alternate exterior,alternate interior,corresponding,vertical,2
+alternate interior,same-side interior,same-side exterior,corresponding,2
+vertical,corresponding,same-side interior,alternate interior,3
+same-side exterior,corresponding,vertical,same-side interior,3
+same-side interior,alternate interior,alternate exterior,vertical,3
+vertical,same-side interior,corresponding,same-side exterior,1
+same-side interior,same-side exterior,vertical,alternate exterior,3
+vertical,alternate interior,same-side interior,alternate exterior,1
+vertical,same-side exterior,corresponding,alternate exterior,4
+alternate interior,alternate exterior,corresponding,same-side exterior,2
+same-side interior,vertical,corresponding,alternate exterior,3
+alternate interior,same-side interior,corresponding,alternate exterior,4
+vertical,alternate interior,same-side interior,corresponding,1
+corresponding,same-side interior,alternate exterior,alternate interior,4
+vertical,alternate exterior,same-side interior,corresponding,4
+alternate exterior,corresponding,alternate interior,vertical,2
+corresponding,same-side exterior,vertical,alternate exterior,3
+alternate interior,alternate exterior,same-side exterior,corresponding,2
+alternate exterior,same-side interior,alternate interior,vertical,3
+same-side exterior,alternate exterior,vertical,corresponding,4
+same-side interior,vertical,corresponding,alternate interior,1
+same-side interior,alternate exterior,same-side exterior,alternate interior,1
+same-side exterior,vertical,alternate exterior,same-side interior,3
+alternate exterior,same-side interior,vertical,corresponding,3
+alternate interior,corresponding,same-side interior,vertical,4
+same-side interior,corresponding,same-side exterior,alternate interior,4
+alternate exterior,same-side interior,vertical,corresponding,2
+same-side exterior,corresponding,vertical,same-side interior,4
+alternate exterior,same-side interior,alternate interior,vertical,4
+same-side exterior,alternate exterior,alternate interior,vertical,2
+corresponding,alternate exterior,alternate interior,vertical,4
+corresponding,alternate interior,alternate exterior,same-side interior,4
+corresponding,alternate interior,vertical,same-side exterior,2
+vertical,same-side interior,same-side exterior,corresponding,3
+corresponding,same-side interior,vertical,alternate exterior,1
+alternate exterior,same-side exterior,corresponding,vertical,3
+alternate exterior,same-side exterior,corresponding,vertical,2
+corresponding,same-side exterior,alternate interior,vertical,2
