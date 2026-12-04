@@ -1,0 +1,301 @@
+---
+output:
+  pdf_document:
+    latex_engine: pdflatex
+geometry: margin=0.7in
+fontsize: 12pt
+params:
+  key: true
+  version: 2
+header-includes:
+  - \usepackage{tikz}
+  - \usetikzlibrary{arrows.meta}
+  - \usepackage{array}
+  - \usepackage[table]{xcolor}
+  - \pagenumbering{gobble}
+  - \setlength{\parindent}{0pt}
+---
+
+```{r setup, include = FALSE}
+## Momentum quiz (4 pages). Each version needs two knits (quiz, then key), e.g. for version 1:
+##   rmarkdown::render("momentum_quiz.Rmd", params = list(version = 1), output_file = "momentum_quiz_v1.pdf")
+##   rmarkdown::render("momentum_quiz.Rmd", params = list(version = 1, key = TRUE), output_file = "momentum_quiz_v1_key.pdf")
+## Version 1 uses the numbers below. Any other version number picks new numbers that pass the same checks
+## (whole numbers, no 0 or 1 answers, easy mental math, realistic collisions). + means East, - means West.
+version <- params$version
+big <- function(...) all(abs(c(...)) >= 2)               # no 0, 1, or -1 among these values
+## no wrong shortcut may land on the right answer (e.g. adding the two velocities)
+no_shortcut_s <- function(vA, vB, vf) vf != vA + vB && !(vf %in% c(vA, vB, -vA, -vB))
+no_shortcut_c <- function(vA, vB, vAf, vBf) vBf != vA + vB - vAf && !(vBf %in% c(vA, vB, -vA, -vB))
+
+if (version == 1) {
+  ## Problem 1: ball and bat
+  b_m <- 0.5;  b_vi <- -10;  b_F <- 500;  b_dt <- 0.03
+  ## Problem 2: carts stick together
+  s_mA <- 4;   s_vA <- 7;    s_mB <- 2;   s_vB <- -5
+  ## Problem 3: carts bounce apart (A's velocity after is given)
+  c_mA <- 2;   c_vA <- 6;    c_mB <- 4;   c_vB <- -2;   c_vAf <- -4
+} else if (version == 2) {
+  ## Problem 1: ball and bat
+  b_m <- 0.5;  b_vi <- -30;  b_F <- 1000;  b_dt <- 0.04
+  ## Problem 2: carts stick together
+  s_mA <- 2;   s_vA <- 20;    s_mB <- 3;   s_vB <- -40
+  ## Problem 3: carts bounce apart (A's velocity after is given)
+  c_mA <- 2;   c_vA <- 20;    c_mB <- 3;   c_vB <- -40;   c_vAf <- -25
+} else {
+  set.seed(version)
+  pick <- function(x) x[sample.int(length(x), 1L)]
+  repeat {                                                 # ball: impulse is a whole number, ball goes back East
+    b_m <- 0.5; b_vi <- -pick(6:15); b_F <- pick(c(200, 300, 400, 500, 600)); b_dt <- pick(c(0.02, 0.03, 0.04, 0.05))
+    J <- b_F * b_dt; vf <- b_vi + J / b_m
+    if (abs(J - round(J)) < 1e-9 && vf >= 2 && vf <= 25 && vf != -b_vi && vf != J) break
+  }
+  repeat {                                                 # sticky: they approach; vf is a whole number
+    s_mA <- pick(2:6); s_mB <- pick(2:6); s_vA <- pick(2:8); s_vB <- -pick(2:8)
+    P <- s_mA * s_vA + s_mB * s_vB; vf <- P / (s_mA + s_mB)
+    if (s_mA != s_mB && vf == round(vf) && big(vf, P) && no_shortcut_s(s_vA, s_vB, vf)) break
+  }
+  repeat {                                                 # bouncy: vBf whole; they separate; no energy gained
+    c_mA <- pick(2:6); c_mB <- pick(2:6); c_vA <- pick(2:6); c_vB <- -pick(2:6); c_vAf <- pick(c(-6:-2, 2:6))
+    P <- c_mA * c_vA + c_mB * c_vB; vBf <- (P - c_mA * c_vAf) / c_mB
+    if (c_mA != c_mB && vBf == round(vBf) && big(vBf, P) && c_vAf < c_vA && vBf > c_vAf && no_shortcut_c(c_vA, c_vB, c_vAf, vBf) &&
+        c_mA * c_vAf^2 + c_mB * vBf^2 <= c_mA * c_vA^2 + c_mB * c_vB^2) break
+  }
+}
+
+## ---- answers ----
+b_J  <- b_F * b_dt;  b_dv <- b_J / b_m;  b_vf <- b_vi + b_dv
+s_pA <- s_mA * s_vA; s_pB <- s_mB * s_vB; s_P <- s_pA + s_pB; s_M <- s_mA + s_mB; s_vf <- s_P / s_M
+c_pA <- c_mA * c_vA; c_pB <- c_mB * c_vB; c_P <- c_pA + c_pB
+c_pAf <- c_mA * c_vAf; c_pBf <- c_P - c_pAf; c_vBf <- c_pBf / c_mB
+
+## ---- realism checks (for the teacher, not the students) ----
+stopifnot(s_vA > s_vB, c_vA > c_vB,                      # A (West) and B (East) approach
+          c_vBf > c_vAf, c_vAf < c_vA,                   # they separate; A is pushed West
+          c_mA*c_vAf^2 + c_mB*c_vBf^2 <= c_mA*c_vA^2 + c_mB*c_vB^2,   # no kinetic energy gained
+          b_vf > 0, b_vi < 0,
+          no_shortcut_s(s_vA, s_vB, s_vf), no_shortcut_c(c_vA, c_vB, c_vAf, c_vBf), b_vf != b_J)                            # the bat sends the ball back East
+
+## ---- helpers ----
+fmt <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
+sg  <- function(x) if (x > 0) paste0("+", fmt(x)) else if (x < 0) paste0("$-$", fmt(-x)) else "0"
+dirn <- function(x) if (x > 0) "East" else "West"
+a   <- function(x) if (isTRUE(params$key)) paste0("\\textcolor{red}{\\textbf{", x, "}}") else ""
+gap <- function(cm, lines = 1) sprintf("\\vspace{%.1fcm}", if (isTRUE(params$key)) cm - 0.8 * lines else cm)
+spd <- function(x) paste0(fmt(abs(x)), " m/s ", dirn(x))
+
+## TikZ before/after diagrams. Sizes are relative within each problem, so any numbers fit:
+## the heaviest object gets the biggest block, and the fastest velocity gets the longest arrow.
+BLOCK <- 1.7   # cm: side of the heaviest block in a problem
+ARROW <- 2.6   # cm: length of the fastest arrow in a problem
+S_s <- BLOCK / sqrt(max(s_mA, s_mB));  K_s <- ARROW / max(abs(c(s_vA, s_vB)))
+S_c <- BLOCK / sqrt(max(c_mA, c_mB));  K_c <- ARROW / max(abs(c(c_vA, c_vB, c_vAf)))
+obj <- function(x, y, m, name, v = NULL, unknown = FALSE, S, K) {
+  d <- S * sqrt(m)
+  out <- sprintf("\\draw[thick, fill=gray!15] (%.2f,%.2f) rectangle (%.2f,%.2f);\n\\node[align=center] at (%.2f,%.2f) {\\small\\textbf{%s}\\\\[-2pt]\\scriptsize %s kg};\n",
+                 x, y, x + d, y + d, x + d / 2, y + d / 2, name, fmt(m))
+  if (unknown) {
+    out <- paste0(out, sprintf("\\node[above] at (%.2f,%.2f) {\\large\\textbf{?}};\n", x + d / 2, y + d))
+  } else if (!is.null(v) && v != 0) {
+    x1 <- if (v > 0) x + d + 0.3 else x - 0.3
+    x2 <- x1 + K * v
+    ## the label starts at the arrow's tail (next to the block) and runs toward the head, so it never covers a block
+    out <- paste0(out, sprintf("\\draw[-{Stealth[length=3mm]}, line width=1.4pt] (%.2f,%.2f) -- (%.2f,%.2f);\n\\node[anchor=%s, inner sep=1pt] at (%.2f,%.2f) {\\small %s m/s};\n",
+                               x1, y + d / 2, x2, y + d / 2, if (v > 0) "south west" else "south east", x1, y + d / 2 + 0.12, fmt(abs(v))))
+  }
+  out
+}
+row <- function(y, label, body) {
+  paste0(sprintf("\\node[anchor=west] at (0,%.2f) {\\textbf{%s}};\n\\draw[thick] (0,%.2f) -- (15,%.2f);\n", y + 2.1, label, y, y), body)
+}
+scene <- function(before, after) {
+  paste0("\\begin{center}\\begin{tikzpicture}\n", row(3.2, "Before", before), row(0, "After", after), "\\end{tikzpicture}\\end{center}")
+}
+```
+
+\begin{center}
+{\LARGE\textbf{Momentum Quiz}}\quad{\small (version `r version`)}
+\end{center}
+
+\vspace{4pt}
+Name: \makebox[7cm]{\hrulefill} \hfill Date: \makebox[3.5cm]{\hrulefill}
+
+\vspace{10pt}
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\centering\large\textbf{Sign convention:} \quad + means East, \quad $-$ means West}}
+\end{center}
+
+\vspace{6pt}
+\textbf{\large Variables and units}
+
+\vspace{4pt}
+\begin{center}
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{|>{\centering\arraybackslash}p{2.0cm}|p{7.6cm}|p{4.4cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Symbol} & \textbf{Quantity} & \textbf{SI unit} \\ \hline
+$m$ & mass & kg \\ \hline
+$v$ & velocity & m/s \\ \hline
+$v_i$ & initial velocity (before) & m/s \\ \hline
+$v_f$ & final velocity (after) & m/s \\ \hline
+$v_{Ai}$, $v_{Bf}$, \ldots & velocity of object A before, velocity of object B after, \ldots & m/s \\ \hline
+$\Delta v$ & change in velocity & m/s \\ \hline
+$a$ & acceleration & m/s$^2$ \\ \hline
+$F$ & force & N \\ \hline
+$t$ & time & s \\ \hline
+$\Delta t$ & contact time (how long a force acts) & s \\ \hline
+$p$ & momentum & kg$\cdot$m/s \\ \hline
+$F \cdot \Delta t$ & impulse & N$\cdot$s (same as kg$\cdot$m/s) \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{8pt}
+\textbf{\large Formulas}
+
+\vspace{4pt}
+\begin{center}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{|p{7.3cm}|p{7.2cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Formula} & \textbf{In words} \\ \hline
+$p = m \cdot v$ & Momentum is mass times velocity. \\ \hline
+$\Delta v = v_f - v_i$ & Change in velocity is final minus initial. \\ \hline
+$F \cdot \Delta t = m \cdot \Delta v$ & Impulse (force times contact time) equals mass times change in velocity. \\ \hline
+$m_A v_{Ai} + m_B v_{Bi} = m_A v_{Af} + m_B v_{Bf}$ & In a collision between objects A and B, the total momentum before equals the total momentum after. \\ \hline
+$m_A v_{Ai} + m_B v_{Bi} = (m_A + m_B)\, v_f$ & If A and B stick together, they have the same final velocity ($v_{Af} = v_{Bf}$), so we call it $v_f$. \\ \hline
+\end{tabular}
+\end{center}
+
+\newpage
+
+## 1. Ball and bat
+
+A `r fmt(b_m)` kg ball is moving West at `r fmt(abs(b_vi))` m/s toward a bat. The bat pushes the ball East with a force of `r fmt(b_F)` N for `r fmt(b_dt)` s.
+
+\begin{center}\begin{tikzpicture}
+\draw[thick, fill=gray!40, rounded corners=3pt] (2.6,-0.6) rectangle (3.05,1.6);
+\node[below] at (2.82,-0.6) {\small bat};
+\draw[thick, fill=gray!15] (7.2,0.5) circle (0.45);
+\node at (7.2,0.5) {\small ball};
+\draw[-{Stealth[length=3mm]}, line width=1.4pt] (6.6,0.5) -- (4.0,0.5) node[midway, above] {\small `r fmt(abs(b_vi))` m/s};
+\draw[-{Stealth[length=3mm]}, line width=1.4pt, dashed] (3.3,2.1) -- (5.8,2.1) node[midway, above] {\small bat pushes East, `r fmt(b_F)` N};
+\draw[-{Stealth[length=2.5mm]}, thin] (9.2,-0.3) -- (10.4,-0.3) node[right] {\small East};
+\end{tikzpicture}\end{center}
+
+Write each answer with its sign (+ for East, $-$ for West) and its **units**.
+
+**(a)** Find the impulse on the ball.
+
+\vspace{4pt}
+`r a(paste0("$F \\cdot \\Delta t = ", fmt(b_F), " \\times ", fmt(b_dt), " = $ ", sg(b_J), " N$\\cdot$s"))`
+
+`r gap(3.0)`
+Impulse $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(b)** Find the ball's change in velocity, $\Delta v$.
+
+\vspace{4pt}
+`r a(paste0("$\\Delta v = ", fmt(b_J), " \\div ", fmt(b_m), " = $ ", sg(b_dv), " m/s"))`
+
+`r gap(3.0)`
+$\Delta v =$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(c)** Find the ball's final velocity, $v_f$. Then give its speed and direction.
+
+\vspace{4pt}
+`r a(paste0("$v_f = v_i + \\Delta v = $ ", sg(b_vi), " $+$ ", sg(b_dv), " $=$ ", sg(b_vf), " m/s"))`
+
+`r gap(3.0)`
+$v_f =$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.6cm}
+Speed: \makebox[2.5cm]{\hrulefill} m/s \qquad Direction (East or West): \makebox[3cm]{\hrulefill} `r a(spd(b_vf))`
+
+\newpage
+
+## 2. Carts that stick together
+
+Cart A (`r fmt(s_mA)` kg) rolls East at `r fmt(abs(s_vA))` m/s. Cart B (`r fmt(s_mB)` kg) rolls West at `r fmt(abs(s_vB))` m/s. They collide and stick together.
+
+`r scene(paste0(obj(1.5, 3.2, s_mA, "A", s_vA, S = S_s, K = K_s), obj(10.0, 3.2, s_mB, "B", s_vB, S = S_s, K = K_s)), paste0(obj(5.5, 0, s_mA, "A", S = S_s, K = K_s), obj(5.5 + S_s*sqrt(s_mA), 0, s_mB, "B", S = S_s, K = K_s), sprintf("\\node[above] at (%.2f,%.2f) {\\large\\textbf{?}};\n", 5.5 + (S_s*sqrt(s_mA) + S_s*sqrt(s_mB))/2, S_s*sqrt(max(s_mA, s_mB)))))`
+
+Write each velocity and momentum with its sign (+ for East, $-$ for West).
+
+**(a)** Fill in the tables.
+
+\vspace{4pt}
+\begin{center}
+\textbf{Before the collision}
+
+\vspace{3pt}
+\renewcommand{\arraystretch}{2.2}
+\begin{tabular}{|p{2.2cm}|>{\centering\arraybackslash}p{2.8cm}|>{\centering\arraybackslash}p{3.4cm}|>{\centering\arraybackslash}p{3.8cm}|}
+\hline
+\rowcolor{gray!20} & \textbf{mass} (kg) & \textbf{velocity before} (m/s) & \textbf{momentum before} (kg$\cdot$m/s) \\ \hline
+Cart A & `r a(fmt(s_mA))` & `r a(sg(s_vA))` & `r a(sg(s_pA))` \\ \hline
+Cart B & `r a(fmt(s_mB))` & `r a(sg(s_vB))` & `r a(sg(s_pB))` \\ \hline
+\textbf{Total} & `r a(fmt(s_M))` & \cellcolor{gray!35} & `r a(sg(s_P))` \\ \hline
+\end{tabular}
+
+\vspace{14pt}
+\textbf{After the collision}
+
+\vspace{3pt}
+\begin{tabular}{|p{2.2cm}|>{\centering\arraybackslash}p{2.8cm}|>{\centering\arraybackslash}p{3.4cm}|>{\centering\arraybackslash}p{3.8cm}|}
+\hline
+\rowcolor{gray!20} & \textbf{total mass} (kg) & \textbf{velocity after} (m/s) & \textbf{total momentum after} (kg$\cdot$m/s) \\ \hline
+Both carts & `r a(fmt(s_M))` & `r a(sg(s_vf))` & `r a(sg(s_P))` \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+Show your work for the velocity after:
+
+\vspace{4pt}
+`r a(paste0("$(", fmt(s_mA), " + ", fmt(s_mB), ")\\, v_f = $ ", sg(s_P), ", so $v_f = $ ", sg(s_P), " $\\div$ ", fmt(s_M), " $=$ ", sg(s_vf), " m/s"))`
+
+`r gap(1.2)`
+**(b)** After the collision, the carts move together.
+
+\vspace{4pt}
+Speed: \makebox[2.5cm]{\hrulefill} m/s \qquad Direction (East or West): \makebox[3cm]{\hrulefill} `r a(spd(s_vf))`
+
+\newpage
+
+## 3. Carts that bounce apart
+
+Cart A (`r fmt(c_mA)` kg) rolls East at `r fmt(abs(c_vA))` m/s. Cart B (`r fmt(c_mB)` kg) rolls West at `r fmt(abs(c_vB))` m/s. They collide and bounce apart. After the collision, cart A rolls `r dirn(c_vAf)` at `r fmt(abs(c_vAf))` m/s.
+
+`r scene(paste0(obj(1.5, 3.2, c_mA, "A", c_vA, S = S_c, K = K_c), obj(10.0, 3.2, c_mB, "B", c_vB, S = S_c, K = K_c)), paste0(obj(3.5, 0, c_mA, "A", c_vAf, S = S_c, K = K_c), obj(9.5, 0, c_mB, "B", unknown = TRUE, S = S_c, K = K_c)))`
+
+Write each velocity and momentum with its sign (+ for East, $-$ for West).
+
+**(a)** Fill in the table.
+
+\vspace{4pt}
+\begin{center}
+\renewcommand{\arraystretch}{2.4}
+\begin{tabular}{|p{1.6cm}|>{\centering\arraybackslash}p{1.9cm}|>{\centering\arraybackslash}p{2.7cm}|>{\centering\arraybackslash}p{3.0cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{3.0cm}|}
+\hline
+\rowcolor{gray!20} & \textbf{mass} (kg) & \textbf{velocity before} (m/s) & \textbf{momentum before} (kg$\cdot$m/s) & \textbf{velocity after} (m/s) & \textbf{momentum after} (kg$\cdot$m/s) \\ \hline
+Cart A & `r a(fmt(c_mA))` & `r a(sg(c_vA))` & `r a(sg(c_pA))` & `r a(sg(c_vAf))` & `r a(sg(c_pAf))` \\ \hline
+Cart B & `r a(fmt(c_mB))` & `r a(sg(c_vB))` & `r a(sg(c_pB))` & `r a(sg(c_vBf))` & `r a(sg(c_pBf))` \\ \hline
+\textbf{Total} & \cellcolor{gray!35} & \cellcolor{gray!35} & `r a(sg(c_P))` & \cellcolor{gray!35} & `r a(sg(c_P))` \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{0.5cm}
+Show your work for cart B's momentum after and velocity after:
+
+\vspace{4pt}
+`r a(paste0("B's momentum after $=$ ", sg(c_P), " $-$ (", sg(c_pAf), ") $=$ ", sg(c_pBf), " kg$\\cdot$m/s"))`
+
+`r a(paste0("B's velocity after $=$ ", sg(c_pBf), " $\\div$ ", fmt(c_mB), " $=$ ", sg(c_vBf), " m/s"))`
+
+`r gap(4.4, 2)`
+**(b)** Give cart B's speed and direction after the collision.
+
+\vspace{4pt}
+Speed: \makebox[2.5cm]{\hrulefill} m/s \qquad Direction (East or West): \makebox[3cm]{\hrulefill} `r a(spd(c_vBf))`
