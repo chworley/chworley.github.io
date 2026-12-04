@@ -5,7 +5,7 @@ output:
 geometry: margin=0.7in
 fontsize: 12pt
 params:
-  key: true
+  key: false
   version: 2
 header-includes:
   - \usepackage{tikz}
