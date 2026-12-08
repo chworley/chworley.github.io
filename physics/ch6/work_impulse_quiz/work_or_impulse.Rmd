@@ -1,0 +1,88 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- Work or impulse? Three labeled givens (in random order), one of them not needed; find a fourth quantity ----
+## W = F * d and impulse = F * dt. Every given and answer is a whole number, and the numbers always agree
+## with each other (F, d and dt are picked first; W and the impulse are computed from them).
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
+units <- c("N", "m", "s", "J", "N·s", "m/s")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+## the five quantities: label, symbol (as typed in a formula), unit
+Q <- list(
+  F = list(lab = "force",    sym = "F",          unit = "N"),
+  d = list(lab = "distance", sym = "d",          unit = "m"),
+  t = list(lab = "time",     sym = "\\Delta t",  unit = "s"),
+  W = list(lab = "work",     sym = "",           unit = "J"),     # no letter: W would clash with weight and watts
+  J = list(lab = "impulse",  sym = "",           unit = "N·s"))   # no letter: J would clash with joules
+
+## every one-step question: find `ask` from `use` (two givens), plus one `extra` given that isn't needed
+types <- list(
+  list(ask = "W", use = c("F", "d"), extra = "t"), list(ask = "W", use = c("F", "d"), extra = "J"),
+  list(ask = "J", use = c("F", "t"), extra = "d"), list(ask = "J", use = c("F", "t"), extra = "W"),
+  list(ask = "F", use = c("W", "d"), extra = "t"), list(ask = "F", use = c("W", "d"), extra = "J"),
+  list(ask = "F", use = c("J", "t"), extra = "d"), list(ask = "F", use = c("J", "t"), extra = "W"),
+  list(ask = "d", use = c("W", "F"), extra = "t"), list(ask = "d", use = c("W", "F"), extra = "J"),
+  list(ask = "t", use = c("J", "F"), extra = "d"), list(ask = "t", use = c("J", "F"), extra = "W"))
+ty <- types[[sample.int(length(types), 1L)]]
+
+repeat {
+  v <- c(F = pick(c(2:12, 15, 20, 25, 30, 40, 50)), d = pick(2:12), t = pick(2:10))
+  v["W"] <- v[["F"]] * v[["d"]]; v["J"] <- v[["F"]] * v[["t"]]
+  given <- c(ty$use, ty$extra)
+  g <- v[given]
+  ## no wrong combination of two givens (times or divided by) may land on the right answer
+  combos <- c(outer(g, g, "*")[upper.tri(diag(3))], outer(g, g, "/")[row(diag(3)) != col(diag(3))])
+  right  <- if (ty$ask %in% c("W", "J")) prod(v[ty$use]) else v[[ty$use[1]]] / v[[ty$use[2]]]
+  if (length(unique(v)) == 5 && sum(abs(combos - right) < 1e-9) == 1) break
+}
+ans <- v[[ty$ask]]
+shown <- sample(given)                                   # the givens, in random order
+line_of <- function(k) if (nzchar(Q[[k]]$sym)) paste0("* ", Q[[k]]$lab, ": $", Q[[k]]$sym, " = ", fmt(v[[k]]), "$ ", Q[[k]]$unit) else
+  paste0("* ", Q[[k]]$lab, ": $", fmt(v[[k]]), "$ ", Q[[k]]$unit)
+
+how <- switch(ty$ask,
+  W = sprintf("\\text{work} = F \\cdot d = %s \\times %s = %s", fmt(v[["F"]]), fmt(v[["d"]]), fmt(ans)),
+  J = sprintf("\\text{impulse} = F \\cdot \\Delta t = %s \\times %s = %s", fmt(v[["F"]]), fmt(v[["t"]]), fmt(ans)),
+  F = if (ty$use[1] == "W") sprintf("F = \\text{work} \\div d = %s \\div %s = %s", fmt(v[["W"]]), fmt(v[["d"]]), fmt(ans))
+      else sprintf("F = \\text{impulse} \\div \\Delta t = %s \\div %s = %s", fmt(v[["J"]]), fmt(v[["t"]]), fmt(ans)),
+  d = sprintf("d = \\text{work} \\div F = %s \\div %s = %s", fmt(v[["W"]]), fmt(v[["F"]]), fmt(ans)),
+  t = sprintf("\\Delta t = \\text{impulse} \\div F = %s \\div %s = %s", fmt(v[["J"]]), fmt(v[["F"]]), fmt(ans)))
+```
+
+Question
+========
+
+A constant force pushes an object in the direction of motion. The [work](https://en.wikipedia.org/wiki/Work_(physics)) (in [joules](https://en.wikipedia.org/wiki/Joule)) is the product of [force](https://en.wikipedia.org/wiki/Force) ($F$ in [newtons](https://en.wikipedia.org/wiki/Newton_(unit))) and [distance](https://en.wikipedia.org/wiki/Displacement_(geometry)) ($d$ in [meters](https://en.wikipedia.org/wiki/Metre)). The [impulse](https://en.wikipedia.org/wiki/Impulse_(physics)) (in $\mathrm{N\cdot s}$) is the product of force and time of impact ($\Delta t$).
+
+$$\text{work} = F \cdot d \qquad\qquad \text{impulse} = F \cdot \Delta t$$
+
+Given:
+
+`r paste(sapply(shown, line_of), collapse = "\n")`
+
+Find the `r Q[[ty$ask]]$lab`: ##ANSWER1## ##ANSWER2##
+
+Answerlist
+----------
+* `r Q[[ty$ask]]$lab`
+* N
+* m
+* s
+* J
+* N·s
+* m/s
+
+Solution
+========
+
+$$`r how` \text{ `r Q[[ty$ask]]$unit`}$$
+
+The `r Q[[ty$extra]]$lab` wasn't needed.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice
+exsolution: `r fmt(ans)`|`r unit_sol(Q[[ty$ask]]$unit)`
+extol: 0.001|0
+exname: Work or impulse?
