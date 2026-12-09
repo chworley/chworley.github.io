@@ -324,6 +324,14 @@ window.MathJax = {
     }
     return String(+x.toPrecision(6));
   }
+  /* what a typed number was read as: 12 and 4.5 show "= 12", "= 4.5"; 17/3 shows
+     "= 17/3 ≈ 5.667"; anything not exact, like 2*sqrt(5), shows "≈ 4.472" */
+  function numPreview(v) {
+    var f = fmtNum(v);
+    if (f.indexOf("/") >= 0) return "= " + f + " \u2248 " + (+v.toPrecision(4));
+    if (Math.abs(v * 1e6 - Math.round(v * 1e6)) < 1e-6 * Math.max(1, Math.abs(v))) return "= " + f;
+    return "\u2248 " + (+v.toPrecision(4));
+  }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 
   /* ---------- hashing: verification codes and save codes (FNV-1a, 32 bit) ---------- */
@@ -636,7 +644,7 @@ window.MathJax = {
         var pv = el("span", { class: "preview" });
         inp.addEventListener("input", function () {
           var v = parseNumber(inp.value);
-          pv.textContent = inp.value.trim() === "" ? "" : (isNaN(v) ? "can't read this yet" : "= " + (+v.toPrecision(6)));
+          pv.textContent = inp.value.trim() === "" ? "" : (isNaN(v) ? "can't read this yet" : numPreview(v));
         });
         box.appendChild(pv);
       } else if (part.type === "line") {

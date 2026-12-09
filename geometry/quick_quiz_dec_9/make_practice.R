@@ -2,7 +2,7 @@ source("exams2practice.R")
 
 
 exams2practice(c("triangle_centers.Rmd"),locked = F,examples = 3,
-               n = 100, goal = 3,retry = F,mixed = F,
+               n = 200, goal = 2,retry = F,mixed = F,
                title = "Triangle Centers",
                password_file = "C://Users/cworley/OneDrive - The Williston Northampton School/Documents/psswrd/pw.txt")
 
