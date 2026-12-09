@@ -1,0 +1,265 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup ---------------------------------------------------------
+## A lattice triangle with one horizontal or vertical side. Its centroid,
+## orthocenter, and circumcenter are exact fractions with small denominators
+## (at most max_den); about p_lattice of the triangles have whole-number centers.
+##
+## Start from A = (0, 0), B = (b, 0), C = (c, h). With q = c(b - c)/h:
+##   centroid     G = ((b + c)/3, h/3)
+##   orthocenter  H = (c, q)
+##   circumcenter O = (b/2, (h - q)/2)
+## Every such triangle that fits is listed, one is picked, then it is flipped/
+## turned (so the easy side can be horizontal or vertical, on any side), slid
+## to a random spot, and relabeled. Vertices and centers all stay in the window.
+
+lo <- 0; hi <- 20          # window for every coordinate (vertices and centers)
+max_den <- 6               # largest denominator allowed in an answer
+p_acute <- 0.6             # share of acute triangles (all centers inside)
+p_lattice <- 0.2           # share with whole-number answers
+
+pick <- function(x) x[sample.int(length(x), 1L)]
+pickl <- function(x) x[[sample.int(length(x), 1L)]]   # one element of a list
+gcd <- function(a, b) if (b == 0) abs(a) else gcd(b, a %% b)
+vgcd <- function(a, b) {   # gcd of two vectors, element by element
+  n <- max(length(a), length(b))
+  a <- rep_len(abs(a), n); b <- rep_len(abs(b), n)   # vgcd(x, 3): use 3 for every element
+  while (any(b > 0)) {
+    k <- b > 0
+    r <- a[k] %% b[k]
+    a[k] <- b[k]; b[k] <- r
+  }
+  a
+}
+
+## a fraction num/den as LaTeX, reduced
+frac <- function(num, den) {
+  if (den < 0) { num <- -num; den <- -den }
+  g <- gcd(abs(num), den); num <- num / g; den <- den / g
+  if (den == 1) return(as.character(num))
+  paste0(if (num < 0) "-" else "", "\\frac{", abs(num), "}{", den, "}")
+}
+## an exact number (whole or a fraction with a small denominator) as LaTeX
+texnum <- function(x) {
+  for (d in 1:400) if (abs(x * d - round(x * d)) < 1e-9) return(frac(round(x * d), d))
+  as.character(x)
+}
+## "x - 3", "x + \frac{1}{2}", or "x" for var minus v
+shiftv <- function(var, v) {
+  if (v == 0) var else if (v > 0) paste0(var, " - ", texnum(v)) else paste0(var, " + ", texnum(-v))
+}
+
+## ---- every triangle that fits ------------------------------------------------
+span <- hi - lo
+g <- expand.grid(b = 2:span, cc = -span:span, h = 2:span)
+b <- g$b; cc <- g$cc; h <- g$h
+qn <- cc * (b - cc)                                    # orthocenter y = qn / h
+Gx <- (b + cc) / 3; Gy <- h / 3
+Hx <- cc;           Hy <- qn / h
+Ox <- b / 2;        Oy <- (h^2 - qn) / (2 * h)
+den <- pmax(3 / vgcd(b + cc, 3), 3 / vgcd(h, 3), h / vgcd(qn, h), 2 / vgcd(b, 2), 2 * h / vgcd(h^2 - qn, 2 * h))
+s1 <- b^2; s2 <- cc^2 + h^2; s3 <- (b - cc)^2 + h^2  # squared side lengths
+big <- pmax(s1, s2, s3)
+scalene <- s1 != s2 & s1 != s3 & s2 != s3
+acute <- s1 + s2 + s3 - big > big
+right <- s1 + s2 + s3 - big == big
+minx <- pmin(0, b, cc, Gx, Hx, Ox); maxx <- pmax(0, b, cc, Gx, Hx, Ox)
+miny <- pmin(0, h, Gy, Hy, Oy);     maxy <- pmax(0, h, Gy, Hy, Oy)
+up <- function(x) ceiling(x - 1e-9); down <- function(x) floor(x + 1e-9)   # ignore floating-point dust
+fits <- up(maxx) - down(minx) <= span & up(maxy) - down(miny) <= span
+spread <- sqrt((Hx - Ox)^2 + (Hy - Oy)^2) >= 1.5     # centers not on top of each other
+ok <- scalene & !right & fits & spread & den <= max_den
+
+want_acute <- runif(1) < p_acute
+want_lattice <- runif(1) < p_lattice
+pool <- which(ok & acute == want_acute & (den == 1) == want_lattice)
+if (length(pool) == 0) pool <- which(ok & acute == want_acute)
+w <- pick(pool)
+P <- rbind(c(0, 0), c(b[w], 0), c(cc[w], h[w]), c(Gx[w], Gy[w]), c(Hx[w], Hy[w]), c(Ox[w], Oy[w]))
+
+## flip and/or turn (all 8 ways keep the special side horizontal or vertical)
+P <- cbind(pick(c(1, -1)) * P[, 1], pick(c(1, -1)) * P[, 2])
+if (pick(c(TRUE, FALSE))) P <- P[, 2:1]
+## slide to a random spot in the window (whole-number steps)
+P[, 1] <- P[, 1] + pick(up(lo - min(P[, 1])):down(hi - max(P[, 1])))
+P[, 2] <- P[, 2] + pick(up(lo - min(P[, 2])):down(hi - max(P[, 2])))
+
+V <- P[sample.int(3L), ]   # vertices, relabeled in random order
+G <- P[4, ]; H <- P[5, ]; O <- P[6, ]
+
+labs <- pickl(list(c("A", "B", "C"), c("J", "K", "L"), c("P", "Q", "R"), c("D", "E", "F")))
+pt <- function(i) paste0(labs[i], " = (", V[i, 1], ", ", V[i, 2], ")")
+xy <- function(p) paste0("\\left(", texnum(p[1]), ", ", texnum(p[2]), "\\right)")
+tri <- paste(labs, collapse = "")
+seg <- function(a, b) paste0("\\overline{", labs[a], labs[b], "}")
+sumtxt <- function(v) paste(ifelse(v < 0, paste0("(", v, ")"), v), collapse = " + ")
+
+## the horizontal or vertical side i-j, and the opposite vertex k
+for (pr in list(c(1, 2), c(2, 3), c(1, 3))) {
+  if (V[pr[1], 1] == V[pr[2], 1] || V[pr[1], 2] == V[pr[2], 2]) { i <- pr[1]; j <- pr[2] }
+}
+k <- setdiff(1:3, c(i, j))
+horiz <- V[i, 2] == V[j, 2]
+
+## a line through vertex a with slope rise/run (run may be 0), as LaTeX
+line_eq <- function(a, rise, run) {
+  if (run == 0) return(paste0("x = ", V[a, 1]))
+  if (rise == 0) return(paste0("y = ", V[a, 2]))
+  paste0(shiftv("y", V[a, 2]), " = ", frac(rise, run), "\\left(", shiftv("x", V[a, 1]), "\\right)")
+}
+
+## centroid: the medians from k and from i
+median_text <- function(a) {
+  o <- setdiff(1:3, a)
+  mid <- (V[o[1], ] + V[o[2], ]) / 2
+  rise <- 2 * mid[2] - 2 * V[a, 2]; run <- 2 * mid[1] - 2 * V[a, 1]   # doubled: whole numbers
+  paste0("The midpoint of $", seg(o[1], o[2]), "$ is $", xy(mid), "$, so the median from $", labs[a],
+    "$ lies on the line through $", labs[a], "$ and that midpoint: $", line_eq(a, rise, run), "$.")
+}
+
+## orthocenter: altitude from k (vertical or horizontal), then the altitude from i
+alt1 <- if (horiz) {
+  paste0("$", seg(i, j), "$ is horizontal, so the altitude from $", labs[k], "$ lies on the vertical line $x = ", V[k, 1], "$.")
+} else {
+  paste0("$", seg(i, j), "$ is vertical, so the altitude from $", labs[k], "$ lies on the horizontal line $y = ", V[k, 2], "$.")
+}
+dx <- V[k, 1] - V[j, 1]; dy <- V[k, 2] - V[j, 2]
+alt2 <- paste0("$", seg(j, k), "$ has slope $", frac(dy, dx), "$, so the altitude from $", labs[i],
+  "$ lies on the line through $", labs[i], "$ with slope $", frac(-dx, dy), "$: $", line_eq(i, -dx, dy), "$.")
+## obtuse? then the altitudes themselves don't meet, only the lines containing them
+dot <- function(a) { o <- setdiff(1:3, a); sum((V[o[1], ] - V[a, ]) * (V[o[2], ] - V[a, ])) }
+obtuse_note <- if (any(sapply(1:3, dot) < 0)) paste0(" This triangle is obtuse, so the altitudes themselves",
+  " don't meet; the lines containing them meet outside the triangle.") else ""
+solveH <- if (horiz) paste0("Substituting $x = ", texnum(H[1]), "$ into the second equation gives $y = ", texnum(H[2]), "$.") else
+  paste0("Substituting $y = ", texnum(H[2]), "$ into the second equation gives $x = ", texnum(H[1]), "$.")
+
+## circumcenter: the perpendicular bisector of side a-b, as a sentence
+bisector <- function(a, b) {
+  dx <- V[b, 1] - V[a, 1]; dy <- V[b, 2] - V[a, 2]
+  mid <- (V[a, ] + V[b, ]) / 2
+  if (dy == 0) {
+    paste0("$", seg(a, b), "$ is horizontal with midpoint $", xy(mid),
+      "$, so its perpendicular bisector is the vertical line $x = ", texnum(mid[1]), "$.")
+  } else if (dx == 0) {
+    paste0("$", seg(a, b), "$ is vertical with midpoint $", xy(mid),
+      "$, so its perpendicular bisector is the horizontal line $y = ", texnum(mid[2]), "$.")
+  } else {
+    paste0("$", seg(a, b), "$ has midpoint $", xy(mid), "$ and slope $", frac(dy, dx),
+      "$, so its perpendicular bisector has slope $", frac(-dx, dy), "$: $",
+      shiftv("y", mid[2]), " = ", frac(-dx, dy), "\\left(", shiftv("x", mid[1]), "\\right)$.")
+  }
+}
+solveO <- if (horiz) paste0("Substituting $x = ", texnum(O[1]), "$ into the second equation gives $y = ", texnum(O[2]), "$.") else
+  paste0("Substituting $y = ", texnum(O[2]), "$ into the second equation gives $x = ", texnum(O[1]), "$.")
+
+## ---- pictures --------------------------------------------------------------
+col_med <- "forestgreen"; col_alt <- "firebrick"; col_bis <- "royalblue"
+grid_plot <- function() {
+  par(mar = c(2, 2, 0.5, 0.5))
+  ## one extra square around the grid, so labels near the edge aren't cut off
+  plot(NA, xlim = c(lo - 1, hi + 1), ylim = c(lo - 1, hi + 1), asp = 1, xlab = "", ylab = "", axes = FALSE,
+    xaxs = "i", yaxs = "i")
+  gl <- function(at, col, lwd) { segments(at, lo, at, hi, col = col, lwd = lwd); segments(lo, at, hi, at, col = col, lwd = lwd) }
+  gl(lo:hi, "gray88", 0.7)
+  fives <- seq(ceiling(lo / 5) * 5, hi, 5)
+  gl(fives, "gray70", 1)
+  if (lo <= 0 && hi >= 0) gl(0, "gray25", 1.6)   # the axes
+  axis(1, at = fives, lwd = 0, line = -0.8, cex.axis = 0.8)
+  axis(2, at = fives, lwd = 0, line = -0.8, cex.axis = 0.8, las = 1)
+}
+draw_triangle <- function() {
+  polygon(V[, 1], V[, 2], border = "black", lwd = 2)
+  points(V[, 1], V[, 2], pch = 19, cex = 0.9)
+  cen <- colMeans(V)
+  for (a in 1:3) {
+    u <- V[a, ] - cen; u <- u / sqrt(sum(u^2))
+    text(V[a, 1] + 0.9 * u[1], V[a, 2] + 0.9 * u[2], labs[a], font = 2, xpd = NA)
+  }
+}
+perp_line <- function(p, d, col) {   # line through p perpendicular to direction d
+  clip(lo, hi, lo, hi)               # keep long lines on the grid
+  if (d[2] == 0) abline(v = p[1], col = col, lwd = 1.3) else
+    abline(a = p[2] + d[1] / d[2] * p[1], b = -d[1] / d[2], col = col, lwd = 1.3)
+}
+```
+
+Question
+========
+
+Triangle $`r tri`$ has vertices $`r pt(1)`$, $`r pt(2)`$, and $`r pt(3)`$. Find its centroid, orthocenter, and circumcenter. Give exact values (fractions like 17/3 are fine).
+
+```{r, echo = FALSE, fig.dim = c(4, 4)}
+grid_plot()
+draw_triangle()
+```
+\
+
+Centroid: ( ##ANSWER1## , ##ANSWER2## )
+
+Orthocenter: ( ##ANSWER3## , ##ANSWER4## )
+
+Circumcenter: ( ##ANSWER5## , ##ANSWER6## )
+
+Answerlist
+----------
+* centroid $x$
+* centroid $y$
+* orthocenter $x$
+* orthocenter $y$
+* circumcenter $x$
+* circumcenter $y$
+
+Solution
+========
+
+```{r, echo = FALSE, fig.dim = c(4, 4)}
+grid_plot()
+for (a in 1:3) {                       # medians, altitudes, perpendicular bisectors
+  o <- setdiff(1:3, a)
+  m <- (V[o[1], ] + V[o[2], ]) / 2
+  segments(V[a, 1], V[a, 2], m[1], m[2], col = col_med, lwd = 1.3)
+  perp_line(V[a, ], V[o[2], ] - V[o[1], ], col_alt)
+  perp_line(m, V[o[2], ] - V[o[1], ], col_bis)
+}
+clip(lo, hi, lo, hi)
+if (abs(O[1] - H[1]) < 1e-9) abline(v = H[1], lty = 3, col = "gray30", lwd = 1.3) else   # the Euler line
+  abline(a = H[2] - (O[2] - H[2]) / (O[1] - H[1]) * H[1], b = (O[2] - H[2]) / (O[1] - H[1]), lty = 3, col = "gray30", lwd = 1.3)
+draw_triangle()
+points(rbind(G, H, O), pch = 21, bg = c(col_med, col_alt, col_bis), cex = 1.4)
+```
+\
+
+Green: medians, meeting at the centroid. Red: lines containing the altitudes, meeting at the orthocenter. Blue: perpendicular bisectors, meeting at the circumcenter.
+
+**Centroid** (where the medians meet). A median is the segment from a vertex to the midpoint of the opposite side. The lines containing two medians are enough.
+
+* `r median_text(k)`
+* `r median_text(i)`
+
+Solving these two equations together gives $x = `r texnum(G[1])`$ and $y = `r texnum(G[2])`$, so the centroid is $`r xy(G)`$.
+
+It turns out there's a shortcut: the centroid is always the average of the three vertices.
+$$\left(\frac{`r sumtxt(V[, 1])`}{3},\ \frac{`r sumtxt(V[, 2])`}{3}\right) = `r xy(G)`$$
+
+**Orthocenter** (where the lines containing the altitudes meet). An altitude is the shortest segment from a vertex to the line containing the opposite side, so it is perpendicular to that line.`r obtuse_note` The lines containing two altitudes are enough.
+
+* `r alt1`
+* `r alt2`
+
+`r solveH` The orthocenter is $`r xy(H)`$.
+
+**Circumcenter** (where the perpendicular bisectors meet). Two bisectors are enough.
+
+* `r bisector(i, j)`
+* `r bisector(i, k)`
+
+`r solveO` The circumcenter is $`r xy(O)`$.
+
+**Did you notice?** The three centers lie on one line (dotted), called the Euler line, and the centroid is twice as far from the orthocenter as it is from the circumcenter.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|num|num|num|num|num
+exsolution: `r sprintf("%.15g", G[1])`|`r sprintf("%.15g", G[2])`|`r sprintf("%.15g", H[1])`|`r sprintf("%.15g", H[2])`|`r sprintf("%.15g", O[1])`|`r sprintf("%.15g", O[2])`
+extol: 0
+exname: Centroid, orthocenter, and circumcenter
