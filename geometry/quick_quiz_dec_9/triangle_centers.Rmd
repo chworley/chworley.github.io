@@ -16,6 +16,9 @@ lo <- 0; hi <- 20          # window for every coordinate (vertices and centers)
 max_den <- 6               # largest denominator allowed in an answer
 p_acute <- 0.6             # share of acute triangles (all centers inside)
 p_lattice <- 0.2           # share with whole-number answers
+p_lattice_mid <- 1      # share made with whole-number midpoints on every side (nicer
+                           # equations; the rest may still have them by chance). If two
+                           # midpoints are lattice points, the third always is too.
 
 pick <- function(x) x[sample.int(length(x), 1L)]
 pickl <- function(x) x[[sample.int(length(x), 1L)]]   # one element of a list
@@ -68,10 +71,15 @@ up <- function(x) ceiling(x - 1e-9); down <- function(x) floor(x + 1e-9)   # ign
 fits <- up(maxx) - down(minx) <= span & up(maxy) - down(miny) <= span
 spread <- sqrt((Hx - Ox)^2 + (Hy - Oy)^2) >= 1.5     # centers not on top of each other
 ok <- scalene & !right & fits & spread & den <= max_den
+## all three midpoints are lattice points exactly when b, c, h are all even
+## (flipping, turning, and sliding by whole numbers keeps that)
+evenmid <- b %% 2 == 0 & cc %% 2 == 0 & h %% 2 == 0
 
 want_acute <- runif(1) < p_acute
 want_lattice <- runif(1) < p_lattice
-pool <- which(ok & acute == want_acute & (den == 1) == want_lattice)
+want_mid <- runif(1) < p_lattice_mid
+pool <- which(ok & acute == want_acute & (den == 1) == want_lattice & (evenmid | !want_mid))
+if (length(pool) == 0) pool <- which(ok & acute == want_acute & (evenmid | !want_mid))
 if (length(pool) == 0) pool <- which(ok & acute == want_acute)
 w <- pick(pool)
 P <- rbind(c(0, 0), c(b[w], 0), c(cc[w], h[w]), c(Gx[w], Gy[w]), c(Hx[w], Hy[w]), c(Ox[w], Oy[w]))
