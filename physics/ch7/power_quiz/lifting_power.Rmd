@@ -1,0 +1,82 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- Lifting power: two steps. Either (weight, height, time) -> work, power
+## ---- or (weight, power, time) -> work, height. Lifted at a steady speed, so the lifting force = weight.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE, big.mark = ",")
+units <- c("W", "J", "s", "N", "m", "m/s")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+ctx <- list(
+  list(text = "A student climbs a flight of stairs at a steady speed.", w = seq(400, 800, by = 50), h = 2:6, t = 3:10, what = "the student"),
+  list(text = "A worker lifts a box straight up at a steady speed.",    w = seq(50, 300, by = 10),  h = 1:2, t = 2:5,  what = "the box"),
+  list(text = "A motor lifts a crate straight up at a steady speed.",   w = seq(100, 500, by = 50), h = 2:8, t = 2:10, what = "the crate"))
+cx <- ctx[[sample.int(length(ctx), 1L)]]
+repeat {
+  W <- pick(cx$w); h <- pick(cx$h); t <- pick(cx$t)
+  work <- W * h; P <- work / t
+  if (P == round(P) && work <= 6000 && h != t) break
+}
+reverse <- runif(1) < 0.4                       # sometimes give the power and ask for the height
+if (!reverse) {
+  shown <- sample(c(paste0("* weight of ", cx$what, ": $", fmt(W), "$ N"),
+                    paste0("* height it rises: $", fmt(h), "$ m"),
+                    paste0("* time: $", fmt(t), "$ s")))
+  ask1 <- "work"; a1 <- work; u1 <- "J"; ask2 <- "power"; a2 <- P; u2 <- "W"
+  sol <- c(sprintf("\\text{work} = \\text{weight} \\times \\text{height} = %s \\times %s = %s \\text{ J}", fmt(W), fmt(h), fmt(work)),
+           sprintf("\\text{power} = \\text{work} \\div \\text{time} = %s \\div %s = %s \\text{ W}", fmt(work), fmt(t), fmt(P)))
+} else {
+  shown <- sample(c(paste0("* weight of ", cx$what, ": $", fmt(W), "$ N"),
+                    paste0("* power: $", fmt(P), "$ W"),
+                    paste0("* time: $", fmt(t), "$ s")))
+  ask1 <- "work"; a1 <- work; u1 <- "J"; ask2 <- "height it rises"; a2 <- h; u2 <- "m"
+  sol <- c(sprintf("\\text{work} = \\text{power} \\times \\text{time} = %s \\times %s = %s \\text{ J}", fmt(P), fmt(t), fmt(work)),
+           sprintf("\\text{height} = \\text{work} \\div \\text{weight} = %s \\div %s = %s \\text{ m}", fmt(work), fmt(W), fmt(h)))
+}
+```
+
+Question
+========
+
+`r cx$text` At a steady speed, the lifting force equals the weight.
+
+$$\text{work} = \text{weight} \times \text{height} \qquad\qquad \text{power} = \text{work} \div \text{time}$$
+
+Given:
+
+`r paste(shown, collapse = "\n")`
+
+Find the `r ask1`: ##ANSWER1## ##ANSWER2##
+
+Find the `r ask2`: ##ANSWER3## ##ANSWER4##
+
+Answerlist
+----------
+* `r ask1`
+* W
+* J
+* s
+* N
+* m
+* m/s
+* `r ask2`
+* W
+* J
+* s
+* N
+* m
+* m/s
+
+Solution
+========
+
+$$`r sol[1]`$$
+
+$$`r sol[2]`$$
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice|num|schoice
+exsolution: `r a1`|`r unit_sol(u1)`|`r a2`|`r unit_sol(u2)`
+extol: 0.001|0|0.001|0
+exname: Lifting power

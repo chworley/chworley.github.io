@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]'], ['$$', '$$']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] },
+  startup: { typeset: false }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>
+  :root {
+    --ink: #1d2330; --muted: #5b6475; --line: #d7dbe3; --bg: #f6f7fa; --card: #ffffff;
+    --accent: #2f5fb3; --good: #2e7d4f; --good-bg: #e6f4ec; --bad: #b3413b; --bad-bg: #fbeceb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+  .card + .card { margin-top: 16px; }
+  h1 { font-size: 1.45rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+            margin-bottom: 14px; flex-wrap: wrap; }
+  .topbar .who { color: var(--muted); font-size: 0.95rem; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--accent); }
+  .dot.on { background: var(--accent); }
+  .check-badge { color: var(--good); font-weight: 800; font-size: 1.2rem; margin-left: 4px; }
+  .question img { max-width: 100%; height: auto; display: block; margin: 10px auto; }
+  .question p { margin: 0.6em 0; }
+  .part { margin: 16px 0; }
+  .part .label { margin-bottom: 6px; }
+  .choices label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px;
+                   border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; cursor: pointer; }
+  .choices label:hover { border-color: var(--accent); }
+  .choices input { margin-top: 5px; }
+  input[type=text], textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+                     min-width: 12em; max-width: 100%; }
+  input[type=text]:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  textarea { width: 100%; min-height: 4.5em; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem;
+             word-break: break-all; }
+  .preview { color: var(--muted); font-size: 0.9rem; margin-left: 8px; }
+  .slot input[type=text] { min-width: 0; width: 7em; }
+  input.line-input { width: 22em; max-width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .slot input.line-input { width: 16em; }
+  .line-preview { margin: 4px 0 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .slot .part { display: inline-block; margin: 0 4px; vertical-align: baseline; }
+  .slot .part .label { display: none; }
+  .slot .preview { margin-left: 4px; font-size: 0.8rem; }
+  select.dropdown { font: inherit; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px;
+                    background: #fff; color: inherit; max-width: 100%; cursor: pointer; }
+  select.dropdown:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 9px 18px; cursor: pointer;
+           background: var(--accent); color: #fff; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  button.small-btn { font-size: 0.85rem; padding: 5px 12px; }
+  button.link { background: none; color: var(--accent); padding: 0; text-decoration: underline; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .feedback { margin-top: 16px; padding: 12px 14px; border-radius: 8px; display: none; }
+  .feedback.good { display: block; background: var(--good-bg); color: var(--good); }
+  .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); }
+  .right { box-shadow: 0 0 0 2px var(--good) inset; }
+  .wrong { box-shadow: 0 0 0 2px var(--bad) inset; }
+  .solution { margin-top: 14px; padding: 12px 16px; border-left: 4px solid var(--accent);
+              background: #f1f5fc; display: none; }
+  .solution img { max-width: 100%; height: auto; display: block; margin: 10px auto; }
+  .example { margin-top: 18px; padding: 14px 16px; border: 1px dashed var(--accent); border-radius: 10px; }
+  .example .solution { display: block; }
+  .example-head { font-weight: 700; color: var(--accent); }
+  .win { text-align: center; }
+  .win h1 { font-size: 1.8rem; }
+  .win table { margin: 16px auto; border-collapse: collapse; text-align: left; }
+  .win td, .win th { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  .code { font: 700 1.6rem/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.08em;
+          color: var(--accent); margin: 8px 0; }
+  .stamp { color: var(--muted); }
+  .small { font-size: 0.9rem; color: var(--muted); }
+  .hidden { display: none; }
+  /* open-mode menu */
+  .types { display: grid; gap: 10px; margin-top: 16px; }
+  button.type-card { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
+                     padding: 14px 16px; text-align: left; display: flex; justify-content: space-between;
+                     align-items: center; gap: 12px; width: 100%; }
+  button.type-card:hover { border-color: var(--accent); }
+  button.type-card.done { border-color: var(--good); }
+  .type-name { font-weight: 650; }
+  .type-stats { color: var(--muted); font-size: 0.9rem; }
+  /* quiz mode */
+  .qhead { font-weight: 700; color: var(--muted); font-size: 0.95rem; margin-bottom: 4px; }
+  .qcard.q-right { border-color: var(--good); }
+  .qcard.q-wrong { border-color: var(--bad); }
+  .tag { font-weight: 600; font-size: 0.85rem; padding: 2px 8px; border-radius: 99px; margin-left: 8px; }
+  .tag.good { background: var(--good-bg); color: var(--good); }
+  .tag.bad { background: var(--bad-bg); color: var(--bad); }
+  .bigscore { font-size: 2.6rem; font-weight: 800; text-align: center; margin: 6px 0 0; color: var(--accent); }
+  .center { text-align: center; }
+  .good-text { color: var(--good); }
+  .bad-text { color: var(--bad); font-weight: 600; }
+  /* save codes */
+  .savebox { margin-top: 12px; padding: 12px 14px; background: #f1f5fc; border-radius: 10px; text-align: left; }
+  /* static problems (projector and worked examples) */
+  .blank { display: inline-block; min-width: 4em; border-bottom: 2px solid var(--ink); margin: 0 4px; }
+  .ans { color: var(--good); font-weight: 700; }
+  ol.static-choices { padding-left: 1.6em; margin: 8px 0; }
+  ol.static-choices li { padding: 4px 8px; border-radius: 6px; margin: 2px 0; list-style-type: upper-alpha; }
+  ol.static-choices li.correct { background: var(--good-bg); color: var(--good); font-weight: 700; }
+  /* projector */
+  body.projecting main { max-width: 1100px; }
+  .proj { font-size: 1.45rem; }
+  .proj h1 { font-size: 2rem; }
+  .proj .question img { width: min(100%, 760px); }
+  .proj .solution { display: block; }
+  .proj-label { color: var(--muted); font-size: 1rem; }
+  .proj button { font-size: 1.1rem; }
+  .proj .type-card { font-size: 1.3rem; }
+  .tbadge { background: var(--accent); color: #fff; font-size: 0.85rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; }
+  .answerbox { margin-top: 16px; padding: 12px 16px; border: 2px solid var(--good); border-radius: 12px; background: #fbfdfb; }
+  .unlockbox { margin-top: 14px; padding: 14px 18px; border: 2px solid var(--accent); border-radius: 12px; text-align: center; background: #f1f5fc; }
+  .bigword { font: 800 3rem/1.15 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.12em; color: var(--accent); }
+  button.type-card.locked { opacity: 0.6; cursor: default; }
+  .quizrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .quizrow:first-of-type { border-top: 0; }
+  ol.qlist { margin: 6px 0 12px; }
+  .qbgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 700px) { .qbgrid { grid-template-columns: 1fr; } }
+  button.qbadd { display: block; width: 100%; text-align: left; margin: 6px 0; }
+  ol.qblist li { margin: 6px 0; }
+  ol.qblist li span { margin-right: 8px; }
+  ol.qblist li button { margin-left: 4px; padding: 2px 10px; }
+  select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); }
+  h2.sheet-h { font-size: 1.15rem; margin: 20px 0 4px; }
+  .quizlink { font: 700 1.05rem/1.3 ui-monospace, Menlo, Consolas, monospace; color: var(--accent); word-break: break-all; margin: 6px 0; }
+  td.rowcode { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; color: var(--accent); }
+  .type-item { display: flex; gap: 8px; align-items: stretch; }
+  button.mixed-card { border-style: dashed; }
+  button.big-next { font-size: 1.1rem; padding: 12px 22px; font-weight: 700; }
+  .classex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .classex-label { color: var(--muted); font-size: 0.9rem; }
+  .type-item .type-card { flex: 1; min-width: 0; }
+  .extabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .ttype { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .lock { font-size: 1.1rem; }
+  .vtag { font-size: 0.8rem; color: var(--muted); letter-spacing: 0.02em; margin: -6px 0 6px; }
+  .vtag b { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.1em; color: var(--ink); }
+  .codebox { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .codebox input[type=text] { text-transform: uppercase; letter-spacing: 0.12em;
+    font-family: ui-monospace, Menlo, Consolas, monospace; min-width: 9em; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script id="payload" type="text/plain">{{PAYLOAD}}</script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "{{KEY}}";
+
+  /* ---------- decode the variant pool ---------- */
+  function decodePayload() {
+    var bin = atob(document.getElementById("payload").textContent.trim());
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length);
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  }
+  var DATA, EX, NQ, MODE, TARGET, STORE_KEY, HASHES, LOCKS, UNLOCK, ALLWORD, TEACHER_KEY, EXN;
+  function init(d) {
+    DATA = d;
+    EX = DATA.exercises; NQ = EX.length;
+    MODE = DATA.mode === "quiz" ? "quiz" : DATA.mode === "projector" ? "projector" : "open";
+    TARGET = MODE === "quiz" && DATA.target ? Math.min(DATA.target, NQ) : null;
+    STORE_KEY = "exams2practice:" + MODE + ":" + DATA.title;
+    TEACHER_KEY = "exams2practice:teacher:" + DATA.title;
+    HASHES = EX.map(function (e, j) { return typeHash(j); });
+    LOCKS = MODE === "open" && DATA.locks === true;
+    EXN = MODE === "open" ? Math.max(0, DATA.examples_n | 0) : 0;
+    MIXED = MODE === "open" && DATA.mixed && NQ > 1 ? DATA.mixed : null;
+    MIXED_GOAL = MIXED ? Math.max(0, DATA.mixed.goal | 0) : 0;
+    makeUnlockWords();
+  }
+
+  /* ---------- unlock codes: one word per problem type, plus one for all ----------
+     Made from the page's key and the type's name, so they stay the same when a
+     page is rebuilt with the same title and seed. */
+  var WORDS = ("APPLE AMBER ANCHOR ARROW BADGE BAGEL BASIL BEACH BERRY BISON BLAZE BLOOM BRAVE BREAD BRICK BROOK " +
+    "CABIN CACTUS CAMEL CANDLE CANOE CARGO CEDAR CHALK CHERRY CHESS CIDER CLOUD CLOVER COMET CORAL COTTON CRANE " +
+    "CRATER DAISY DELTA DESERT DONUT DRAGON EAGLE EMBER FABLE FALCON FIDDLE FLAME FLINT FOREST FOSSIL FROST " +
+    "GALAXY GARDEN GECKO GINGER GLOBE GRAPE GRAVEL HARBOR HAZEL HELIX HONEY IGLOO ISLAND IVORY JACKET JASPER " +
+    "JELLY JUNGLE KAYAK KETTLE KOALA LADDER LAGOON LANTERN LEMON LILAC LLAMA LOTUS MAGNET MANGO MAPLE MARBLE " +
+    "MEADOW MELON METEOR MOOSE MUFFIN NECTAR NOODLE NUTMEG OASIS OCEAN OLIVE ORBIT OTTER PADDLE PANDA PAPAYA " +
+    "PARROT PEACH PEBBLE PENCIL PEPPER PICKLE PILLOW PIRATE PIXEL PLANET POLAR PRISM PUFFIN PUMPKIN QUARTZ " +
+    "QUILT RABBIT RADAR RAVEN RIDDLE RIVER ROBIN ROCKET SADDLE SALMON SATURN SHADOW SILVER SPARK SPIRAL SPRUCE " +
+    "SQUID STORM SUMMIT SUNSET TEAPOT THUNDER TIGER TOAST TOPAZ TULIP TUNDRA TURTLE VALLEY VELVET VIOLET " +
+    "VOLCANO WAFFLE WALNUT WALRUS WILLOW WIZARD YOGURT ZEBRA").split(" ");
+  function makeUnlockWords() {
+    var used = {};
+    function pick(label) {
+      var i = fnvRaw(KEY + "|unlock|" + label) % WORDS.length;
+      while (used[WORDS[i]]) i = (i + 1) % WORDS.length;
+      used[WORDS[i]] = true;
+      return WORDS[i];
+    }
+    ALLWORD = pick("*all*");
+    UNLOCK = EX.map(function (e, j) { return pick(exName(j)); });
+  }
+  function normWord(s) { return String(s).toUpperCase().replace(/[^A-Z]/g, ""); }
+
+  /* ---------- teacher login (page.html#teacher) ----------
+     The page holds a slow hash (PBKDF2-SHA256) of the teacher's password, never
+     the password itself. This keeps students out of the teacher view; like the
+     answers in the page, it is not meant to stop someone with developer tools. */
+  var teacherOK = false;
+  function b64bytes(s) {
+    var bin = atob(s), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  function bytesB64(b) {
+    var s = ""; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+  function checkPassword(pw) {
+    var t = DATA.teacher, subtle = window.crypto && window.crypto.subtle;
+    if (!subtle) return Promise.reject(new Error("nocrypto"));
+    return subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"])
+      .then(function (base) {
+        return subtle.deriveBits({ name: "PBKDF2", salt: b64bytes(t.salt), iterations: t.iter, hash: "SHA-256" }, base, 256);
+      })
+      .then(function (bits) { return bytesB64(new Uint8Array(bits)) === t.hash; });
+  }
+  function rememberedTeacher() {
+    if (!DATA.teacher) return true;    // no password was set when the page was built
+    var r = null;
+    try { r = localStorage.getItem(TEACHER_KEY) || sessionStorage.getItem(TEACHER_KEY); } catch (e) {}
+    return r === DATA.teacher.hash;
+  }
+  function teacherGate(next) {
+    if (teacherOK || rememberedTeacher()) { teacherOK = true; return next(); }
+    clearApp();
+    var c = el("div", { class: "card" });
+    c.appendChild(el("h1", null, "Teacher view"));
+    c.appendChild(el("p", { class: "sub" }, esc(DATA.title)));
+    var row = el("div", { class: "actions" });
+    var inp = el("input", { type: "password", id: "pw", placeholder: "Password", autocomplete: "current-password",
+                            style: "font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;min-width:12em" });
+    var btn = el("button", { id: "pwgo" }, "Open");
+    row.appendChild(inp); row.appendChild(btn); c.appendChild(row);
+    var lab = el("label", { class: "small", style: "display:flex;gap:8px;align-items:center;margin-top:12px" });
+    var keep = el("input", { type: "checkbox", id: "pwkeep" });
+    keep.checked = true;
+    lab.appendChild(keep); lab.appendChild(el("span", null, "Remember on this computer (don't check this on a shared computer)"));
+    c.appendChild(lab);
+    var out = el("p", { class: "small" });
+    c.appendChild(out);
+    var back = el("button", { class: "link small", id: "tostudent" }, "&larr; Student view");
+    back.onclick = function () { location.hash = ""; };
+    c.appendChild(back);
+    app.appendChild(c);
+    inp.focus();
+    function tryIt() {
+      btn.disabled = true; out.textContent = "Checking…";
+      checkPassword(inp.value).then(function (ok) {
+        btn.disabled = false;
+        if (!ok) { out.innerHTML = "<span class=\"bad-text\">That password doesn't work.</span>"; inp.select(); return; }
+        try {
+          if (keep.checked) localStorage.setItem(TEACHER_KEY, DATA.teacher.hash);
+          else sessionStorage.setItem(TEACHER_KEY, DATA.teacher.hash);
+        } catch (e) {}
+        teacherOK = true; next();
+      }, function () {
+        btn.disabled = false;
+        out.innerHTML = "<span class=\"bad-text\">This browser can't check the password here. Open the page from its https:// address.</span>";
+      });
+    }
+    btn.onclick = tryIt;
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") tryIt(); });
+  }
+
+  /* ---------- small helpers ---------- */
+  var app = document.getElementById("app");
+  function el(tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]);
+    }
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function typeset(node) {
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([node]).catch(function () {});
+    else setTimeout(function () { typeset(node); }, 300);
+  }
+  function save(st) { try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) {} }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } }
+  function clearSaved() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+  function clearApp() {
+    app.innerHTML = ""; app.onkeydown = null; document.onkeydown = null;
+    document.body.classList.remove("projecting");
+    window.scrollTo(0, 0);
+  }
+  function randInt(n) { return Math.floor(Math.random() * n); }
+  function exName(j) { return EX[j].name || ("Problem type " + (j + 1)); }
+  function fmtNum(x) {
+    x = Number(x);
+    return Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x)) : String(+x.toPrecision(6));
+  }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+
+  /* ---------- hashing: verification codes and save codes (FNV-1a, 32 bit) ---------- */
+  function fnvRaw(str) {
+    var bytes = new TextEncoder().encode(str), h = 0x811c9dc5;
+    for (var i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+    return h;
+  }
+  function fnv(str) {
+    var hex = ("00000000" + fnvRaw(str).toString(16)).slice(-8).toUpperCase();
+    return hex.slice(0, 4) + "-" + hex.slice(4);
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function minuteStamp(d) {
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+           "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function longTime(d) {
+    return d.toLocaleString([], { weekday: "short", month: "short", day: "numeric", year: "numeric",
+                                  hour: "numeric", minute: "2-digit" });
+  }
+  function normName(s) { return String(s).trim().replace(/\s+/g, " ").toLowerCase(); }
+  function makeCode(name, stamp, extra) {
+    return fnv(KEY + "|" + DATA.title + "|" + normName(name) + "|" + stamp + (extra ? "|" + extra : ""));
+  }
+  /* version codes: 6 letters made from the problem's content, so the student
+     page and the teacher page (built from the same versions) always agree,
+     and a code says nothing about how many versions there are */
+  var CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  var codeCache = {};
+  function versionCode(j, v) {
+    var id = j + ":" + v;
+    if (codeCache[id]) return codeCache[id];
+    var s = exName(j) + "|" + EX[j].variants[v].question;
+    var h1 = fnvRaw(s), h2 = fnvRaw("x" + s), out = "";
+    for (var i = 0; i < 3; i++) { out += CODE_ABC[h1 % 24]; h1 = Math.floor(h1 / 24); }
+    for (var k = 0; k < 3; k++) { out += CODE_ABC[h2 % 24]; h2 = Math.floor(h2 / 24); }
+    return (codeCache[id] = out);
+  }
+  function findCode(code) {
+    code = String(code).toUpperCase().replace(/[^A-Z]/g, "");
+    for (var j = 0; j < NQ; j++) for (var v = 0; v < EX[j].variants.length; v++)
+      if (versionCode(j, v) === code) return { j: j, v: v };
+    return null;
+  }
+  function codeTag(j, v) {
+    return el("div", { class: "vtag", title: "Version code" }, "Version code <b>" + versionCode(j, v) + "</b>");
+  }
+  function toMin(ms) { return Math.floor(ms / 60000); }
+  function mins(a, b) { return Math.max(1, Math.round((b - a) / 60000)); }
+
+  /* save codes: progress -> scrambled text with a checksum, so it can move between computers */
+  function b64url(bytes) {
+    var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unb64url(str) {
+    str = str.replace(/-/g, "+").replace(/_/g, "/");
+    while (str.length % 4) str += "=";
+    var bin = atob(str), b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  function makeSaveCode(arr) {
+    var json = JSON.stringify(arr), bytes = new TextEncoder().encode(json), n = bytes.length;
+    var out = new Uint8Array(n + 4);
+    for (var i = 0; i < n; i++) out[i] = bytes[i] ^ KEY.charCodeAt((i * 7 + 3) % KEY.length);
+    var h = fnvRaw(KEY + "|save|" + DATA.title + "|" + json);
+    out[n] = h >>> 24; out[n + 1] = (h >>> 16) & 255; out[n + 2] = (h >>> 8) & 255; out[n + 3] = h & 255;
+    return b64url(out);
+  }
+  function readSaveCode(code) {
+    try {
+      var b = unb64url(String(code).replace(/\s+/g, ""));
+      if (b.length < 6) return null;
+      var n = b.length - 4, bytes = new Uint8Array(n);
+      for (var i = 0; i < n; i++) bytes[i] = b[i] ^ KEY.charCodeAt((i * 7 + 3) % KEY.length);
+      var json = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      var h = fnvRaw(KEY + "|save|" + DATA.title + "|" + json);
+      if (b[n] !== h >>> 24 || b[n + 1] !== ((h >>> 16) & 255) || b[n + 2] !== ((h >>> 8) & 255) || b[n + 3] !== (h & 255)) return null;
+      return JSON.parse(json);
+    } catch (e) { return null; }
+  }
+  function copyText(text, ta, msg) {
+    function done() { msg.textContent = "Copied!"; setTimeout(function () { msg.textContent = ""; }, 2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} });
+    } else { ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} }
+  }
+  /* a "Save code" button that opens a box with the current code */
+  function saveCodeWidget(getArr) {
+    var wrap = el("div");
+    var btn = el("button", { class: "ghost", id: "savecode" }, "Save code");
+    var box = el("div", { class: "savebox hidden" });
+    box.appendChild(el("div", { class: "small" },
+      "To keep going on another computer, copy this code and keep it somewhere (an email to yourself works). " +
+      "On the other computer, open this page and choose <b>Load a save code</b>. " +
+      "The code is a snapshot: get a new one each time you want to save."));
+    var ta = el("textarea", { readonly: "readonly", id: "savecode-text", spellcheck: "false" });
+    var copy = el("button", { class: "small-btn" }, "Copy");
+    var msg = el("span", { class: "small", style: "margin-left:8px" });
+    box.appendChild(ta);
+    var row = el("div", { class: "actions", style: "margin-top:8px" }); row.appendChild(copy); row.appendChild(msg);
+    box.appendChild(row);
+    btn.onclick = function () {
+      ta.value = makeSaveCode(getArr());
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden")) ta.select();
+    };
+    copy.onclick = function () { copyText(ta.value, ta, msg); };
+    wrap.appendChild(btn); wrap.appendChild(box);
+    return { button: btn, box: box };
+  }
+  /* "Load a save code" link that opens a paste box; onArr returns an error message or null */
+  function loadCodeWidget(onArr, warn) {
+    var wrap = el("div", { style: "margin-top:14px" });
+    var link = el("button", { class: "link", id: "loadcode" }, "Load a save code from another computer");
+    var box = el("div", { class: "savebox hidden" });
+    if (warn) box.appendChild(el("div", { class: "small" }, warn));
+    var ta = el("textarea", { id: "loadcode-text", placeholder: "Paste your save code here", spellcheck: "false" });
+    var go = el("button", { class: "small-btn", id: "loadcode-go" }, "Load");
+    var msg = el("div", { class: "small", style: "margin-top:6px" });
+    box.appendChild(ta);
+    var row = el("div", { class: "actions", style: "margin-top:8px" }); row.appendChild(go); box.appendChild(row);
+    box.appendChild(msg);
+    link.onclick = function () { box.classList.toggle("hidden"); ta.focus(); };
+    go.onclick = function () {
+      var arr = readSaveCode(ta.value);
+      if (!arr) { msg.innerHTML = "<span class=\"bad-text\">That code doesn't work.</span> Check that you copied all of it, and that it's from this same page."; return; }
+      var err = onArr(arr);
+      if (err) msg.innerHTML = "<span class=\"bad-text\">" + err + "</span>";
+    };
+    wrap.appendChild(link); wrap.appendChild(box);
+    return wrap;
+  }
+
+  /* ---------- math expression parser for numeric answers ----------
+     Accepts numbers, fractions, + - * / ^, parentheses, sqrt(...), √, pi/π,
+     implicit multiplication (2sqrt(3), 2√3, 3(4)), and mixed numbers "7 1/3". */
+  /* Turn typed math into a function of x and y (or null if it can't be read).
+     Accepts numbers, fractions, + - * / ^, parentheses, sqrt(...), √, pi/π,
+     the variables x and y, and implicit multiplication (2x, 3(x - 1), 2√3). */
+  function compileExpr(input) {
+    var s = String(input).trim().replace(/°/g, "").replace(/[−–]/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/·/g, "*");
+    if (s === "") return null;
+    var mixed = s.match(/^([+-]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);      // a mixed number like 7 1/3
+    if (mixed) {
+      var mv = +mixed[2] + (+mixed[3]) / (+mixed[4]);
+      if (mixed[1] === "-") mv = -mv;
+      return function () { return mv; };
+    }
+    var toks = [], i = 0, m;
+    while (i < s.length) {
+      var rest = s.slice(i);
+      if ((m = rest.match(/^\s+/))) { i += m[0].length; continue; }
+      if ((m = rest.match(/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/))) { toks.push({ t: "num", v: parseFloat(m[0]) }); i += m[0].length; continue; }
+      if ((m = rest.match(/^(sqrt|pi)/i))) { toks.push({ t: m[0].toLowerCase() === "pi" ? "num" : "fn", v: m[0].toLowerCase() === "pi" ? Math.PI : "sqrt" }); i += m[0].length; continue; }
+      if (rest[0] === "π") { toks.push({ t: "num", v: Math.PI }); i++; continue; }
+      if (rest[0] === "√") { toks.push({ t: "fn", v: "sqrt" }); i++; continue; }
+      if (/^[xyXY]/.test(rest)) { toks.push({ t: "var", v: rest[0].toLowerCase() }); i++; continue; }
+      if ("+-*/^()".indexOf(rest[0]) >= 0) { toks.push({ t: rest[0] }); i++; continue; }
+      return null;
+    }
+    var out = [];
+    for (var j = 0; j < toks.length; j++) {
+      var a = out[out.length - 1], b = toks[j];
+      if (a && (a.t === "num" || a.t === ")" || a.t === "var") && (b.t === "num" || b.t === "(" || b.t === "fn" || b.t === "var")) out.push({ t: "*" });
+      out.push(b);
+    }
+    // parse once into a tree, then evaluate it as often as needed
+    var p = 0;
+    function peek() { return out[p]; }
+    function expr() {
+      var node = term();
+      while (peek() && (peek().t === "+" || peek().t === "-")) { var op = out[p++].t; node = { op: op, a: node, b: term() }; }
+      return node;
+    }
+    function term() {
+      var node = unary();
+      while (peek() && (peek().t === "*" || peek().t === "/")) { var op = out[p++].t; node = { op: op, a: node, b: unary() }; }
+      return node;
+    }
+    function unary() {
+      if (peek() && peek().t === "-") { p++; return { op: "neg", a: unary() }; }
+      if (peek() && peek().t === "+") { p++; return unary(); }
+      return power();
+    }
+    function power() {
+      var base = primary();
+      if (peek() && peek().t === "^") { p++; return { op: "^", a: base, b: unary() }; }
+      return base;
+    }
+    function primary() {
+      var k = out[p++];
+      if (!k) throw 0;
+      if (k.t === "num") return { op: "num", v: k.v };
+      if (k.t === "var") return { op: "var", v: k.v };
+      if (k.t === "fn") return { op: "sqrt", a: power() };
+      if (k.t === "(") { var node = expr(); if (!peek() || peek().t !== ")") throw 0; p++; return node; }
+      throw 0;
+    }
+    var tree;
+    try { tree = expr(); if (p !== out.length) return null; } catch (e) { return null; }
+    function ev(n, env) {
+      switch (n.op) {
+        case "num": return n.v;
+        case "var": if (!env) throw 0; return env[n.v];
+        case "neg": return -ev(n.a, env);
+        case "sqrt": return Math.sqrt(ev(n.a, env));
+        case "+": return ev(n.a, env) + ev(n.b, env);
+        case "-": return ev(n.a, env) - ev(n.b, env);
+        case "*": return ev(n.a, env) * ev(n.b, env);
+        case "/": return ev(n.a, env) / ev(n.b, env);
+        case "^": return Math.pow(ev(n.a, env), ev(n.b, env));
+      }
+      throw 0;
+    }
+    return function (env) { try { return ev(tree, env); } catch (e) { return NaN; } };
+  }
+  function parseNumber(input) {
+    var f = compileExpr(input);
+    if (!f) return NaN;
+    var v = f(null);
+    return isFinite(v) ? v : NaN;
+  }
+
+  /* A typed equation of a line, in any form ("y = 2x - 5", "y - 1 = 2(x - 3)",
+     "2x - y = 5", "x = 4"), as coefficients [A, B, C] of A x + B y + C = 0.
+     Returns null if it can't be read or isn't a straight line. */
+  function parseLine(input) {
+    var sides = String(input).split("=");
+    if (sides.length !== 2) return null;
+    var L = compileExpr(sides[0]), R = compileExpr(sides[1]);
+    if (!L || !R) return null;
+    function f(x, y) { var e = { x: x, y: y }; return L(e) - R(e); }
+    var C = f(0, 0), A = f(1, 0) - C, B = f(0, 1) - C;
+    if (![A, B, C].every(isFinite)) return null;
+    var size = Math.max(Math.abs(A), Math.abs(B), Math.abs(C), 1e-12);
+    if (Math.abs(A) < 1e-9 * size && Math.abs(B) < 1e-9 * size) return null;      // no x or y: not a line
+    var tests = [[2.37, -1.73], [-3.11, 4.29], [5.5, 5.5], [-7.25, -2.5], [0.5, 9.75]];
+    for (var i = 0; i < tests.length; i++) {                                          // must be linear everywhere
+      var x = tests[i][0], y = tests[i][1], v = f(x, y);
+      if (!isFinite(v) || Math.abs(v - (A * x + B * y + C)) > 1e-7 * Math.max(1, size * (1 + Math.abs(x) + Math.abs(y)))) return null;
+    }
+    return [A, B, C];
+  }
+  function sameLine(p, q) {
+    var s = Math.max(Math.abs(p[0]), Math.abs(p[1]), Math.abs(p[2])) * Math.max(Math.abs(q[0]), Math.abs(q[1]), Math.abs(q[2]));
+    var tol = 1e-7 * s;
+    return Math.abs(p[0] * q[1] - p[1] * q[0]) <= tol && Math.abs(p[0] * q[2] - p[2] * q[0]) <= tol &&
+           Math.abs(p[1] * q[2] - p[2] * q[1]) <= tol;
+  }
+  /* a number as a fraction when it is one (denominator up to 100), for showing lines */
+  function fracText(v) {
+    if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v)).replace("-", "−");
+    for (var d = 2; d <= 100; d++) {
+      var n = Math.round(v * d);
+      if (Math.abs(n / d - v) < 1e-9) return (n < 0 ? "−" : "") + Math.abs(n) + "/" + d;
+    }
+    return String(+v.toPrecision(6)).replace("-", "−");
+  }
+  /* "y = (−1/2)x + 3", "y = 2x − 5", "x = 4", "y = −3" */
+  function lineText(c) {
+    var A = c[0], B = c[1], C = c[2];
+    if (Math.abs(B) < 1e-12) return "x = " + fracText(-C / A);
+    var m = -A / B, k = -C / B, s = "y = ";
+    if (Math.abs(m) > 1e-12) {
+      var mt = fracText(m);
+      s += (mt === "1" ? "" : mt === "−1" ? "−" : mt.indexOf("/") >= 0 ? "(" + mt + ")" : mt) + "x";
+      if (Math.abs(k) > 1e-12) s += (k > 0 ? " + " : " − ") + fracText(Math.abs(k));
+      return s;
+    }
+    return s + fracText(k);
+  }
+  window.__parseLine = parseLine; window.__sameLine = sameLine; window.__lineText = lineText; // for testing
+  window.__parseNumber = parseNumber; // exposed for testing
+
+  /* ---------- rendering and grading answer parts ---------- */
+  function isChoice(part) { return part.type === "schoice" || part.type === "mchoice"; }
+  /* a single-choice part placed inline (##ANSWERk##) shows as a dropdown,
+     unless a choice contains math, which a dropdown cannot display */
+  function plainText(html) { var d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); }
+  function canDropdown(part) {
+    return part.type === "schoice" && part.choices.every(function (t) { return !/\\\(|\\\[|class="math|<img|<svg/.test(t); });
+  }
+  function renderPart(part, k, host, prefix) {
+    var box = el("div", { class: "part" });
+    if (part.label) box.appendChild(el("div", { class: "label" }, part.label));
+    var name = (prefix || "") + "p" + k;
+    if (isChoice(part) && host.classList && host.classList.contains("ans-slot") && canDropdown(part)) {
+      var sel = el("select", { class: "dropdown", name: name });
+      var ph = document.createElement("option"); ph.value = ""; ph.textContent = "choose…"; sel.appendChild(ph);
+      part.choices.forEach(function (txt, i) {
+        var o = document.createElement("option"); o.value = String(i); o.textContent = plainText(txt); sel.appendChild(o);
+      });
+      box.appendChild(sel);
+    } else if (isChoice(part)) {
+      var ch = el("div", { class: "choices" });
+      part.choices.forEach(function (txt, i) {
+        var lab = el("label");
+        lab.appendChild(el("input", { type: part.type === "schoice" ? "radio" : "checkbox", name: name, value: String(i) }));
+        lab.appendChild(el("span", null, txt));
+        ch.appendChild(lab);
+      });
+      box.appendChild(ch);
+    } else {
+      var inp = el("input", { type: "text", name: name, autocomplete: "off", spellcheck: "false" });
+      box.appendChild(inp);
+      if (part.type === "num") {
+        var pv = el("span", { class: "preview" });
+        inp.addEventListener("input", function () {
+          var v = parseNumber(inp.value);
+          pv.textContent = inp.value.trim() === "" ? "" : (isNaN(v) ? "can't read this yet" : "= " + (+v.toPrecision(6)));
+        });
+        box.appendChild(pv);
+      } else if (part.type === "line") {
+        inp.classList.add("line-input");
+        inp.setAttribute("placeholder", "e.g. y - 3 = 2(x + 1)");
+        var lp = el("div", { class: "preview line-preview" });
+        inp.addEventListener("input", function () {
+          var t = inp.value.trim();
+          if (t === "") { lp.textContent = ""; return; }
+          if (t.indexOf("=") < 0) { lp.textContent = "type a whole equation, with ="; return; }
+          var c = parseLine(t);
+          lp.textContent = c ? "reads as:  " + lineText(c) : "can't read this as a line yet";
+        });
+        box.appendChild(lp);
+      }
+    }
+    host.appendChild(box);
+    return box;
+  }
+  /* question text plus answer inputs (inline ##ANSWERk## slots get their input in place) */
+  function renderVariant(v, c, prefix) {
+    var q = el("div", { class: "question" }, v.question);
+    c.appendChild(q);
+    var slots = q.querySelectorAll(".ans-slot");
+    return v.parts.map(function (part, k) {
+      var host = c;
+      for (var s = 0; s < slots.length; s++) if (slots[s].getAttribute("data-k") === String(k + 1)) host = slots[s];
+      if (host !== c) host.classList.add("slot");
+      return renderPart(part, k, host, prefix);
+    });
+  }
+  /* answer text for showing (projector, examples) */
+  function answerText(part) {
+    if (isChoice(part)) {
+      var r = [];
+      part.sol.forEach(function (s, i) { if (s) r.push(canDropdown(part) ? plainText(part.choices[i]) : part.choices[i]); });
+      return r.join("; ");
+    }
+    if (part.type === "num") return fmtNum(part.sol);
+    if (part.type === "line") return lineText(part.sol.map(Number));
+    return esc([].concat(part.sol)[0]);
+  }
+  /* question with blanks instead of inputs; reveal = show answers and solution */
+  function renderStatic(v, c, reveal) {
+    var q = el("div", { class: "question" }, v.question);
+    c.appendChild(q);
+    var slots = q.querySelectorAll(".ans-slot");
+    v.parts.forEach(function (part, k) {
+      var slot = null;
+      for (var s = 0; s < slots.length; s++) if (slots[s].getAttribute("data-k") === String(k + 1)) slot = slots[s];
+      if (slot && (!isChoice(part) || canDropdown(part))) {
+        slot.innerHTML = reveal ? "<span class=\"ans\">" + answerText(part) + "</span>" : "<span class=\"blank\">&nbsp;</span>";
+        return;
+      }
+      var box = el("div", { class: "part" });
+      if (part.label) box.appendChild(el("div", { class: "label" }, part.label));
+      if (isChoice(part)) {
+        var ol = el("ol", { class: "static-choices" });
+        part.choices.forEach(function (txt, i) {
+          ol.appendChild(el("li", { class: reveal && part.sol[i] ? "correct" : "" }, txt));
+        });
+        box.appendChild(ol);
+      } else {
+        box.appendChild(reveal ? el("span", { class: "ans" }, answerText(part)) : el("span", { class: "blank" }, "&nbsp;"));
+      }
+      (slot || c).appendChild(box);
+    });
+    if (reveal && v.solution) c.appendChild(el("div", { class: "solution", style: "display:block" }, v.solution));
+  }
+  /* grade one part; if mark is true, color the student's answer green/red */
+  function gradePart(part, box, mark) {
+    var ok = false, blank = false;
+    var dd = box.querySelector("select.dropdown");
+    if (dd) {
+      if (dd.value === "") blank = true;
+      ok = dd.value !== "" && part.sol.every(function (s, i) { return !!s === (String(i) === dd.value); });
+      if (mark && dd.value !== "") dd.classList.add(ok ? "right" : "wrong");
+    } else if (isChoice(part)) {
+      var ins = box.querySelectorAll("input");
+      var picked = Array.prototype.map.call(ins, function (i) { return i.checked; });
+      if (picked.every(function (x) { return !x; })) blank = true;
+      ok = picked.every(function (x, i) { return x === !!part.sol[i]; });
+      if (mark) Array.prototype.forEach.call(ins, function (i, j) {
+        if (i.checked) i.parentNode.classList.add(part.sol[j] ? "right" : "wrong");
+      });
+    } else {
+      var t = box.querySelector("input");
+      if (t.value.trim() === "") blank = true;
+      if (part.type === "num") {
+        var x = parseNumber(t.value), target = Number(part.sol), tol = Number(part.tol) || 0;
+        ok = !isNaN(x) && Math.abs(x - target) <= tol + 1e-9 * Math.max(1, Math.abs(target));
+      } else if (part.type === "line") {
+        var ln = parseLine(t.value);
+        ok = !!ln && sameLine(ln, part.sol.map(Number));
+      } else {
+        var sols = [].concat(part.sol).map(function (z) { return String(z).trim().toLowerCase(); });
+        ok = sols.indexOf(t.value.trim().toLowerCase()) >= 0;
+      }
+      if (mark) t.classList.add(ok ? "right" : "wrong");
+    }
+    return { ok: ok, blank: blank };
+  }
+  function readPart(part, box) {
+    var dd = box.querySelector("select.dropdown");
+    if (dd) return dd.value === "" ? [] : [Number(dd.value)];
+    if (isChoice(part)) {
+      var r = [];
+      Array.prototype.forEach.call(box.querySelectorAll("input"), function (i, j) { if (i.checked) r.push(j); });
+      return r;
+    }
+    return box.querySelector("input").value;
+  }
+  function fillPart(part, box, val) {
+    if (val === undefined || val === null) return;
+    var dd = box.querySelector("select.dropdown");
+    if (dd) { dd.value = val.length ? String(val[0]) : ""; return; }
+    if (isChoice(part)) {
+      Array.prototype.forEach.call(box.querySelectorAll("input"), function (i, j) { i.checked = val.indexOf(j) >= 0; });
+    } else {
+      var t = box.querySelector("input");
+      t.value = val;
+      t.dispatchEvent(new Event("input"));
+    }
+  }
+  function lockInputs(c) {
+    Array.prototype.forEach.call(c.querySelectorAll("input, select"), function (i) { i.disabled = true; });
+  }
+  /* pick a version of exercise j, avoiding the last few this student saw */
+  /* class examples: the first few versions of each type (open mode) are the
+     same numbered examples for everyone; practice never uses them */
+  function exn(j) { return Math.min(EXN, EX[j].variants.length - 1); }
+  function pickVersion(recent, j, avoidAlso) {
+    var n = EX[j].variants.length, lo = exn(j);
+    var avoid = recent.slice(-Math.min(5, Math.max(0, n - lo - 1)));
+    var pool = [];
+    for (var i = lo; i < n; i++) if (avoid.indexOf(i) < 0 && i !== avoidAlso) pool.push(i);
+    if (!pool.length) for (var k = lo; k < n; k++) if (k !== avoidAlso || n - lo === 1) pool.push(k);
+    var pick = pool[randInt(pool.length)];
+    recent.push(pick); if (recent.length > 10) recent.shift();
+    return pick;
+  }
+  /* each problem type is identified by a short hash of its name, so saved
+     progress still lines up if the page is rebuilt with types added or reordered */
+  function typeHash(j) { return fnv(exName(j)).slice(0, 4); }
+  function startCard(intro) {
+    var c = el("div", { class: "card" });
+    c.appendChild(el("h1", null, esc(DATA.title)));
+    c.appendChild(el("p", { class: "sub" }, intro));
+    return c;
+  }
+  function nameEntry(c, onName) {
+    var row = el("div", { class: "actions" });
+    var inp = el("input", { type: "text", id: "name", placeholder: "First and last name", autocomplete: "name" });
+    var go = el("button", { id: "start" }, "Start");
+    function begin() {
+      var nm = inp.value.trim().replace(/\s+/g, " ");
+      if (nm.split(" ").length < 2) { inp.focus(); inp.classList.add("wrong"); return; }
+      onName(nm);
+    }
+    go.onclick = begin;
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") begin(); });
+    row.appendChild(inp); row.appendChild(go); c.appendChild(row);
+    c.appendChild(el("p", { class: "small" }, "Enter your first and last name."));
+  }
+  function startFreshButton(name, onYes) {
+    var over = el("button", { class: "ghost small-btn" }, "Not " + esc(name.split(" ")[0]) + "? Start fresh");
+    over.onclick = function () {
+      if (over.dataset.armed) { clearSaved(); onYes(); return; }
+      over.dataset.armed = "1";
+      over.innerHTML = "Press again to erase this progress on this computer";
+    };
+    var a = el("div", { class: "actions" }); a.appendChild(over);
+    return a;
+  }
+
+  var state = null;
+
+  /* =====================================================================
+     OPEN MODE: a menu of problem types; practice any of them, as much as
+     you like. Each type earns a check mark at its goal (in a row, or total).
+     ===================================================================== */
+  function blankType() { return { a: 0, c: 0, s: 0, b: 0 }; }
+  function blankMixed() { return { a: 0, c: 0, s: 0, b: 0, cur: null, deck: [], lastJ: null }; }
+  function openFresh(name) {
+    return { mode: "open", name: name, started: Date.now(), hashes: HASHES.slice(),
+             types: EX.map(blankType), recent: EX.map(function () { return []; }),
+             curs: EX.map(function () { return null; }), unlocked: [], all: false,
+             quizzes: {}, oq: null, mixed: blankMixed() };
+  }
+  function remapTypes(hashes, types) {
+    var old = {};
+    (hashes || []).forEach(function (h, i) { if (!old[h]) old[h] = types[i]; });
+    return HASHES.map(function (h) { return old[h] || blankType(); });
+  }
+  function openNormalize(st) {
+    if (!st || st.mode !== "open" || !st.name || !st.types) return null;
+    if (!st.hashes || st.hashes.join() !== HASHES.join()) {
+      st.types = remapTypes(st.hashes, st.types);
+      st.hashes = HASHES.slice();
+      st.curs = EX.map(function () { return null; });
+      st.recent = EX.map(function () { return []; });
+    }
+    if (!st.recent || st.recent.length !== NQ) st.recent = EX.map(function () { return []; });
+    if (!st.curs || st.curs.length !== NQ) st.curs = EX.map(function () { return null; });
+    st.curs = st.curs.map(function (cur, j) { return cur && cur.v >= exn(j) && cur.v < EX[j].variants.length ? cur : null; });
+    if (!st.unlocked) st.unlocked = [];
+    st.all = !!st.all;
+    if (!st.quizzes) st.quizzes = {};
+    if (!st.mixed) st.mixed = blankMixed();
+    if (st.mixed.cur && (st.mixed.cur.j >= NQ || st.mixed.cur.v >= EX[st.mixed.cur.j].variants.length)) st.mixed.cur = null;
+    if (st.oq && (!decodeQuiz(st.oq.code) || !st.oq.picks || st.oq.picks.length !== decodeQuiz(st.oq.code).types.length ||
+        st.oq.picks.some(function (v, i) { var j = st.oq.types[i]; return j >= NQ || v >= EX[j].variants.length; })))
+      st.oq = null;
+    return st;
+  }
+  function openArr() {
+    return ["o", state.name, toMin(state.started),
+      state.types.map(function (t, j) { return [HASHES[j], t.a, t.c, t.s, t.b]; }),
+      state.all ? 1 : state.unlocked,
+      Object.keys(state.quizzes).map(function (code) {
+        var q = state.quizzes[code];
+        return [code, q.tries.map(function (t) { return [t.score, toMin(t.start), toMin(t.end), t.away || 0]; }),
+          q.best ? [q.best.score, toMin(q.best.at), q.best.away || 0] : 0];
+      }),
+      [state.mixed.a, state.mixed.c, state.mixed.s, state.mixed.b]];
+  }
+  function openFromArr(arr) {
+    if (arr[0] !== "o") return "That save code is for a different page.";
+    var st = openFresh(String(arr[1]));
+    st.started = arr[2] * 60000;
+    var hs = [], ts = [];
+    (arr[3] || []).forEach(function (r) { hs.push(r[0]); ts.push({ a: r[1], c: r[2], s: r[3], b: r[4] }); });
+    st.types = remapTypes(hs, ts);
+    if (arr[4] === 1) st.all = true; else if (arr[4] && arr[4].length) st.unlocked = arr[4].slice();
+    (arr[5] || []).forEach(function (r) {
+      if (!decodeQuiz(r[0])) return;
+      st.quizzes[r[0]] = {
+        tries: r[1].map(function (t) { return { score: t[0], start: t[1] * 60000, end: t[2] * 60000, away: t[3] }; }),
+        best: r[2] ? { score: r[2][0], at: r[2][1] * 60000, away: r[2][2] } : null };
+    });
+    if (arr[6]) { st.mixed.a = arr[6][0]; st.mixed.c = arr[6][1]; st.mixed.s = arr[6][2]; st.mixed.b = arr[6][3]; }
+    state = st; save(state); openMenu();
+    return null;
+  }
+  function isUnlocked(j) { return !LOCKS || state.all || state.unlocked.indexOf(HASHES[j]) >= 0; }
+  function allUnlocked() { for (var j = 0; j < NQ; j++) if (!isUnlocked(j)) return false; return true; }
+  /* returns a message for the student */
+  function tryUnlock(code) {
+    var w = normWord(code);
+    if (!w) return null;
+    if (w === ALLWORD) {
+      if (allUnlocked()) return "Everything is already unlocked.";
+      state.all = true; save(state); return "&#128275; Everything is unlocked.";
+    }
+    var j = UNLOCK.indexOf(w);
+    if (j < 0) return "<span class=\"bad-text\">That code doesn't unlock anything. Check the spelling.</span>";
+    if (isUnlocked(j)) return esc(exName(j)) + " is already unlocked.";
+    state.unlocked.push(HASHES[j]); save(state);
+    return "&#128275; Unlocked: <b>" + (j + 1) + ". " + esc(exName(j)) + "</b>";
+  }
+  function goalOf(j) { return Math.max(1, EX[j].goal || 1); }
+  function isDone(j) { var t = state.types[j]; return (DATA.streak ? t.b : t.c) >= goalOf(j); }
+  function nChecks() { var k = 0; for (var j = 0; j < NQ; j++) if (isDone(j)) k++; return k; }
+  /* check marks shown to students: problem types, plus mixed practice when it has a goal (it is required then) */
+  function needChecks() { return NQ + (MIXED && MIXED_GOAL ? 1 : 0); }
+  function gotChecks() { return nChecks() + (MIXED && MIXED_GOAL && mixedDone() ? 1 : 0); }
+  function dotsFor(j) {
+    var t = state.types[j], g = goalOf(j), done = isDone(j);
+    var val = done ? g : Math.min(g, DATA.streak ? t.s : t.c);
+    var d = el("div", { class: "dots", title: "Progress toward the check mark" });
+    for (var i = 0; i < g; i++) d.appendChild(el("span", { class: "dot" + (i < val ? " on" : "") }));
+    if (done) d.appendChild(el("span", { class: "check-badge" }, "&#10003;"));
+    return d;
+  }
+  function mixedSentence() {
+    if (!MIXED) return "";
+    return MIXED_GOAL ? " You also need a check mark on Mixed practice: " + plural(MIXED_GOAL, "correct answer") +
+      (DATA.streak ? " in a row" : "") + "." : "";
+  }
+  function goalSentence() {
+    var same = EX.every(function (e, j) { return goalOf(j) === goalOf(0); });
+    var g = goalOf(0);
+    return "Earn a check mark on a problem type by getting " +
+      (same ? plural(g, "correct answer").replace("answers", "answers") : "the number of correct answers shown by its circles") +
+      (DATA.streak ? " in a row" : "") + ".";
+  }
+
+  function openStart() {
+    clearApp();
+    var saved = openNormalize(load());
+    if (saved) save(saved);
+    var c = startCard("Pick any problem type and practice it as much as you like. Each time, you get a new version of the problem. " +
+      goalSentence() + mixedSentence() + (LOCKS ? " Some problem types start out locked: your teacher will give you a code to unlock them." : "") +
+      " When you're done, show your score sheet, take a screenshot, and submit it.");
+    if (saved) {
+      c.appendChild(el("p", null, "Welcome back, <b>" + esc(saved.name) + "</b>. You have " +
+        (function () { state = saved; return gotChecks(); })() + " of " + needChecks() + " check marks."));
+      var a = el("div", { class: "actions" });
+      var cont = el("button", { id: "continue" }, "Continue");
+      cont.onclick = function () { state = saved; openMenu(); };
+      a.appendChild(cont); c.appendChild(a);
+      c.appendChild(loadCodeWidget(openFromArr, "Loading a save code replaces the progress saved on this computer."));
+      c.appendChild(startFreshButton(saved.name, openStart));
+    } else {
+      nameEntry(c, function (nm) { state = openFresh(nm); save(state); if (NQ === 1 && !LOCKS) openProblem(0); else openMenu(); });
+      c.appendChild(loadCodeWidget(openFromArr));
+    }
+    app.appendChild(c);
+  }
+
+  function quizOpen() { return !!(state && state.oq && !state.oq.submitted); }
+  function openMenu(unlockMsg) {
+    if (typeof unlockMsg !== "string") unlockMsg = null;   // called as a click handler
+    if (quizOpen()) return oqScreen();
+    clearApp();
+    var head = el("div", { class: "card" });
+    var top = el("div", { class: "topbar" });
+    var left = el("div");
+    left.appendChild(el("h1", null, esc(DATA.title)));
+    left.appendChild(el("div", { class: "who" }, esc(state.name) + " · check marks: <b id=\"nchecks\">" + gotChecks() + "</b> of " + needChecks()));
+    top.appendChild(left);
+    head.appendChild(top);
+    head.appendChild(el("p", { class: "small", style: "margin:0" }, goalSentence() + mixedSentence() + " Pick a problem type to practice."));
+    var acts = el("div", { class: "actions" });
+    var sheet = el("button", { id: "sheet" }, "My score sheet");
+    sheet.onclick = openSheet;
+    acts.appendChild(sheet);
+    var sw = saveCodeWidget(openArr);
+    acts.appendChild(sw.button);
+    head.appendChild(acts); head.appendChild(sw.box);
+    if (LOCKS && !allUnlocked()) {
+      var ub = el("div", { class: "codebox", style: "margin-top:14px" });
+      var ui = el("input", { type: "text", id: "unlockin", placeholder: "Unlock code", autocomplete: "off", spellcheck: "false" });
+      var ug = el("button", { id: "unlockgo" }, "Unlock");
+      function doUnlock() { var m = tryUnlock(ui.value); if (m) openMenu(m); }
+      ug.onclick = doUnlock;
+      ui.addEventListener("keydown", function (e) { if (e.key === "Enter") doUnlock(); });
+      ub.appendChild(ui); ub.appendChild(ug);
+      head.appendChild(ub);
+    }
+    if (unlockMsg) head.appendChild(el("div", { class: "small", id: "unlockmsg", style: "margin-top:6px" }, unlockMsg));
+    app.appendChild(head);
+
+    var list = el("div", { class: "types" });
+    EX.forEach(function (ex, j) {
+      var t = state.types[j];
+      var open = isUnlocked(j);
+      var item = el("div", { class: "type-item" });
+      var b = el("button", { class: "type-card" + (isDone(j) ? " done" : "") + (open ? "" : " locked"), "data-j": String(j) });
+      item.appendChild(b);
+      var info = el("div");
+      info.appendChild(el("div", { class: "type-name" }, (j + 1) + ". " + esc(exName(j))));
+      if (!open) {
+        info.appendChild(el("div", { class: "type-stats" }, "Locked. Your teacher will give you a code."));
+        b.appendChild(info); b.appendChild(el("span", { class: "lock" }, "&#128274;"));
+        b.onclick = function () { var u = document.getElementById("unlockin"); if (u) u.focus(); };
+        list.appendChild(item);
+        return;
+      }
+      info.appendChild(el("div", { class: "type-stats" }, t.a === 0 ? "Not started" :
+        t.c + " correct out of " + plural(t.a, "try").replace("trys", "tries") +
+        (DATA.streak ? " · best streak " + t.b : "") +
+        (state.curs[j] && state.curs[j].phase !== "done" ? " · in progress" : "")));
+      b.appendChild(info); b.appendChild(dotsFor(j));
+      b.onclick = function () { openProblem(j); };
+      list.appendChild(item);
+    });
+    if (MIXED) {
+      var m = state.mixed, ready = mixedReady();
+      var mb = el("button", { class: "type-card mixed-card" + (mixedDone() ? " done" : "") + (ready ? "" : " locked"), id: "mixedcard" });
+      var mi = el("div");
+      mi.appendChild(el("div", { class: "type-name" }, "&#127922; Mixed practice"));
+      mi.appendChild(el("div", { class: "type-stats" }, !ready ? "Opens when at least two problem types are unlocked." :
+        "Problems from every unlocked type, mixed together. " + (MIXED_GOAL ? "<b>Required:</b> " + plural(MIXED_GOAL, "correct answer") + (DATA.streak ? " in a row" : "") + ". " : "") +
+        (m.a === 0 ? "Not started" : m.c + " correct out of " + plural(m.a, "try").replace("trys", "tries") +
+          (DATA.streak ? " · best streak " + m.b : ""))));
+      mb.appendChild(mi);
+      if (MIXED_GOAL) mb.appendChild(mixedDots());
+      mb.onclick = function () { if (ready) openMixed(); };
+      list.appendChild(mb);
+    }
+    app.appendChild(list);
+    var codes = Object.keys(state.quizzes);
+    if (codes.length) {
+      var qc = el("div", { class: "card", id: "myquizzes" });
+      qc.appendChild(el("div", { class: "type-name" }, "Your quizzes"));
+      codes.forEach(function (code) {
+        var q = decodeQuiz(code), r = state.quizzes[code];
+        var row = el("div", { class: "quizrow" });
+        row.appendChild(el("div", null, "<b>Quiz " + prettyQuiz(code) + "</b> · best " +
+          (r.best ? r.best.score : 0) + " / " + q.types.length + " · " + plural(r.tries.length, "try").replace("trys", "tries")));
+        var rt = el("button", { class: "ghost small-btn", "data-retake": code }, "Retake");
+        rt.onclick = function () { oqIntro(q); };
+        row.appendChild(rt);
+        qc.appendChild(row);
+      });
+      app.appendChild(qc);
+    }
+  }
+
+  /* ---------- mixed practice: problems from all unlocked types ----------
+     DATA.mixed = { goal: n (0 = no goal), order: "shuffle" | "random" }.
+     "shuffle" deals every unlocked type once, in random order, before any
+     repeats, and never the same type twice in a row; "random" is uniform. */
+  var MIXED = null, MIXED_GOAL = 0;   // set in init()
+  function unlockedTypes() { var r = []; for (var j = 0; j < NQ; j++) if (isUnlocked(j)) r.push(j); return r; }
+  function mixedReady() { return !!MIXED && unlockedTypes().length >= 2; }
+  function mixedDone() { var m = state.mixed; return MIXED_GOAL > 0 && (DATA.streak ? m.b : m.c) >= MIXED_GOAL; }
+  function allDone() { return nChecks() === NQ && (!MIXED_GOAL || mixedDone()); }
+  function nextMixedType() {
+    var m = state.mixed, open = unlockedTypes();
+    if (MIXED.order === "random") return open[randInt(open.length)];
+    m.deck = (m.deck || []).filter(function (j) { return open.indexOf(j) >= 0; });
+    if (!m.deck.length) {
+      var d = open.slice();
+      for (var i = d.length - 1; i > 0; i--) { var r = randInt(i + 1), tmp = d[i]; d[i] = d[r]; d[r] = tmp; }
+      if (d.length > 1 && d[0] === m.lastJ) { var t0 = d[0]; d[0] = d[1]; d[1] = t0; }   // no type twice in a row
+      m.deck = d;
+    }
+    var j = m.deck.shift();
+    m.lastJ = j;
+    return j;
+  }
+
+  function newVersion(track) {
+    if (track === "mixed") {
+      var j = nextMixedType();
+      state.mixed.cur = { j: j, v: pickVersion(state.recent[j], j), phase: "answer", answers: null };
+    } else {
+      state.curs[track] = { v: pickVersion(state.recent[track], track), phase: "answer", answers: null };
+    }
+  }
+  /* the next problem type to suggest after earning a check mark */
+  function nextTarget(j) {
+    for (var d = 1; d <= NQ; d++) {
+      var k = (j + d) % NQ;
+      if (isUnlocked(k) && !isDone(k)) return k;
+    }
+    if (MIXED_GOAL && mixedReady() && !mixedDone()) return "mixed";
+    return null;
+  }
+
+  function openProblem(j) { practiceScreen(j); }
+  function openMixed() { practiceScreen("mixed"); }
+
+  /* The practice screen, for one problem type (track = its number) or for
+     mixed practice (track = "mixed"). */
+  function practiceScreen(track) {
+    if (quizOpen()) return oqScreen();
+    var mixed = track === "mixed";
+    if (mixed ? !mixedReady() : !isUnlocked(track)) return openMenu();
+    clearApp();
+    var curOf = function () { return mixed ? state.mixed.cur : state.curs[track]; };
+    if (!curOf() || (mixed && !isUnlocked(curOf().j))) { newVersion(track); save(state); }
+    var cur = curOf();
+    var j = mixed ? cur.j : track;                       // the type of the problem on screen
+    var ex = EX[j], v = ex.variants[cur.v];
+    var t = mixed ? state.mixed : state.types[j];
+    var goal = mixed ? MIXED_GOAL : goalOf(j);
+    var doneNow = function () { return mixed ? mixedDone() : isDone(j); };
+
+    var c = el("div", { class: "card" });
+    var top = el("div", { class: "topbar" });
+    var left = el("div");
+    var back = el("button", { class: "ghost small-btn", id: "back", style: "margin-bottom:8px" }, "&larr; All problem types");
+    back.onclick = function () { openMenu(); };
+    left.appendChild(back);
+    left.appendChild(el("div", null, "<b>" + (mixed ? "Mixed practice" : (j + 1) + ". " + esc(exName(j))) + "</b>"));
+    var progress = goal ? (DATA.streak ? "Streak: <b>" + Math.min(t.s, goal) + " of " + goal + "</b>"
+                                       : "Correct: <b>" + Math.min(t.c, goal) + " of " + goal + "</b>")
+                        : (DATA.streak ? "Streak: <b>" + t.s + "</b>" : "");
+    left.appendChild(el("div", { class: "who" }, esc(state.name) + " · " + t.c + " correct out of " +
+      plural(t.a, "try").replace("trys", "tries") + (progress ? " · " + progress : "")));
+    top.appendChild(left);
+    if (mixed) { if (goal) top.appendChild(mixedDots()); } else top.appendChild(dotsFor(j));
+    c.appendChild(top);
+    c.appendChild(codeTag(j, cur.v));
+
+    var boxes = renderVariant(v, c, "");
+    if (cur.answers) v.parts.forEach(function (part, k) { fillPart(part, boxes[k], cur.answers[k]); });
+
+    var actions = el("div", { class: "actions" });
+    var fb = el("div", { class: "feedback" });
+    var sol = el("div", { class: "solution" }, v.solution || "");
+    c.appendChild(actions); c.appendChild(fb); c.appendChild(sol);
+    app.appendChild(c);
+
+    function button(label, id, cls, fn) {
+      var b = el("button", { id: id, class: cls || "" }, label); b.onclick = fn; actions.appendChild(b); return b;
+    }
+    function again() { practiceScreen(track); }
+
+    if (cur.phase === "answer" || cur.phase === "second") {
+      button("Check", "check", "", check);
+      if (cur.phase === "second") {
+        fb.className = "feedback bad";
+        fb.innerHTML = "Second try on this version. Fix your answer, then check it again.";
+      }
+      c.onkeydown = function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); check(); } };
+      var first = c.querySelector(".question input, .part input"); if (first) first.focus();
+    } else {
+      v.parts.forEach(function (part, k) { gradePart(part, boxes[k], true); });
+      lockInputs(c);
+      if (cur.phase === "retry") {
+        fb.className = "feedback bad";
+        fb.innerHTML = "Not quite. Look over your work and try this same version once more, or move on to a new version." +
+          (DATA.streak ? " (Moving on resets your streak.)" : "");
+        button("Try again", "retry", "", function () { cur.phase = "second"; save(state); again(); });
+        button("New version", "next", "ghost", function () { t.s = 0; newVersion(track); save(state); again(); });
+      } else {
+        var finishedAll = cur.right && cur.earned && allDone();
+        var nextUp = cur.right && cur.earned && !finishedAll ? (mixed ? null : nextTarget(j)) : null;
+        if (cur.right) {
+          fb.className = "feedback good";
+          fb.innerHTML = (cur.second ? "Correct on the second try!" +
+              (DATA.streak ? " A second-try answer counts as correct, but it doesn't add to your streak." : "")
+            : "Correct!") +
+            (cur.earned ? (finishedAll
+              ? " <b>&#127881; You did it! " + (NQ === 1 ? "That's the goal for this page." : "You've finished everything on this page.") +
+                "</b> Show your score sheet, take a screenshot, and submit it."
+              : " <b>&#10003; You earned the check mark for " + (mixed ? "mixed practice" : "this problem type") + ".</b>" +
+                (nextUp !== null ? " On to the next one!" : "")) : "");
+        } else {
+          fb.className = "feedback bad";
+          fb.innerHTML = "Not quite." + (DATA.streak ? " Your streak starts over." : "") +
+            (DATA.show_solution && v.solution ? " Look at the solution, then try a new version." : " Try a new version.");
+        }
+        var bigNext = finishedAll || nextUp !== null || (cur.right && cur.earned);
+        if (finishedAll) button("See my score sheet &rarr;", "finishsheet", "big-next", openSheet);
+        else if (nextUp === "mixed") button("Mixed practice &rarr;", "nexttype", "big-next", openMixed);
+        else if (nextUp !== null) button("Next problem type &rarr;", "nexttype", "big-next", function () { openProblem(nextUp); });
+        else if (cur.right && cur.earned) button("All problem types &rarr;", "nexttype", "big-next", function () { openMenu(); });
+        button(bigNext ? "Keep practicing this one" : "Next version", "next", bigNext ? "ghost" : "",
+          function () { newVersion(track); save(state); again(); });
+        if (DATA.show_solution && v.solution) {
+          var sb = button("Show solution", "showsol", "ghost", function () {
+            sol.style.display = "block"; typeset(sol); sb.classList.add("hidden");
+          });
+        }
+        var focusBtn = document.getElementById(bigNext ? "nexttype" : "next") || document.getElementById("finishsheet");
+        if (focusBtn) focusBtn.focus();
+      }
+    }
+
+    // class examples, for following along in class and looking back at notes (never in mixed practice,
+    // where they would give away which type the problem is)
+    if (!mixed && exn(j) > 0) {
+      var exWrap = el("div", { class: "classex" });
+      exWrap.appendChild(el("span", { class: "classex-label" }, "Class examples:"));
+      var exBox = el("div", { class: "example hidden", id: "exbox" });
+      for (var i = 0; i < exn(j); i++) (function (i) {
+        var eb = el("button", { class: "ghost small-btn", "data-ex": String(i) }, "Example " + (i + 1));
+        eb.onclick = function () { showClassExample(i); };
+        exWrap.appendChild(eb);
+      })(i);
+      c.appendChild(exWrap); c.appendChild(exBox);
+      var showClassExample = function (i) {
+        exBox.innerHTML = "";
+        exBox.classList.remove("hidden");
+        exBox.appendChild(el("div", { class: "example-head" }, "Class example " + (i + 1) +
+          " <span class=\"small\">(for your notes; it doesn't count toward your progress)</span>"));
+        var holder = el("div");
+        renderStatic(ex.variants[i], holder, false);
+        exBox.appendChild(holder);
+        var ws = el("button", { class: "ghost small-btn", id: "exworked", style: "margin-top:10px" }, "Show the worked solution");
+        ws.onclick = function () { holder.innerHTML = ""; renderStatic(ex.variants[i], holder, true); ws.remove(); typeset(holder); };
+        var hide = el("button", { class: "ghost small-btn", style: "margin:10px 0 0 8px" }, "Hide example");
+        hide.onclick = function () { exBox.classList.add("hidden"); };
+        exBox.appendChild(ws); exBox.appendChild(hide);
+        typeset(exBox);
+        exBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+    }
+    typeset(c);
+
+    function check() {
+      var blank = false;
+      v.parts.forEach(function (part, k) { if (gradePart(part, boxes[k], false).blank) blank = true; });
+      if (blank) { fb.className = "feedback bad"; fb.innerHTML = "Answer every part before checking."; return; }
+      var right = v.parts.every(function (part, k) { return gradePart(part, boxes[k], false).ok; });
+      var wasDone = doneNow(), phase = cur.phase;
+      cur.answers = v.parts.map(function (part, k) { return readPart(part, boxes[k]); });
+      t.a++;
+      if (right) {
+        t.c++;
+        if (phase === "answer") { t.s++; t.b = Math.max(t.b, t.s); }
+        cur.phase = "done"; cur.right = true; cur.second = phase === "second";
+      } else if (phase === "answer" && DATA.retry !== false) {
+        cur.phase = "retry";
+      } else {
+        t.s = 0; cur.phase = "done"; cur.right = false;
+      }
+      cur.earned = !wasDone && doneNow();
+      save(state);
+      again();
+    }
+  }
+  function mixedDots() {
+    var m = state.mixed, g = MIXED_GOAL, done = mixedDone();
+    var val = done ? g : Math.min(g, DATA.streak ? m.s : m.c);
+    var d = el("div", { class: "dots", title: "Progress toward the check mark" });
+    for (var i = 0; i < g; i++) d.appendChild(el("span", { class: "dot" + (i < val ? " on" : "") }));
+    if (done) d.appendChild(el("span", { class: "check-badge" }, "&#10003;"));
+    return d;
+  }
+
+  /* ---------- quiz codes (open mode) ----------
+     A quiz code holds the quiz itself: how many questions, which problem type
+     each one is (in order, repeats allowed), the score needed (or none), and a
+     2-letter check made with the page's key, so made-up codes don't work.
+     Same quiz = same code, for both sections and after a rebuild. */
+  var QZ_MAX = 20;
+  function encodeQuiz(types, target) {
+    var body = CODE_ABC[types.length] + types.map(function (j) { return CODE_ABC[j]; }).join("") + CODE_ABC[target || 0];
+    var h = fnvRaw(KEY + "|quiz|" + DATA.title + "|" + body);
+    return body + CODE_ABC[h % 24] + CODE_ABC[Math.floor(h / 24) % 24];
+  }
+  function decodeQuiz(code) {
+    var c = String(code || "").toUpperCase().replace(/[^A-Z]/g, "");
+    if (MODE !== "open" || c.length < 5) return null;
+    var q = CODE_ABC.indexOf(c[0]);
+    if (q < 1 || q > QZ_MAX || c.length !== q + 4) return null;
+    var types = [];
+    for (var i = 1; i <= q; i++) {
+      var j = CODE_ABC.indexOf(c[i]);
+      if (j < 0 || j >= NQ) return null;
+      types.push(j);
+    }
+    var target = CODE_ABC.indexOf(c[q + 1]);
+    if (target < 0 || target > q) return null;
+    if (encodeQuiz(types, target) !== c) return null;
+    return { code: c, types: types, target: target };
+  }
+  function prettyQuiz(code) { return String(code).match(/.{1,4}/g).join("-"); }
+
+  /* ---------- quizzes in open mode ---------- */
+  function oqIntro(q) {
+    clearApp();
+    var prev = state.quizzes[q.code];
+    var c = el("div", { class: "card" });
+    c.appendChild(el("h1", null, "Quiz " + prettyQuiz(q.code)));
+    c.appendChild(el("p", { class: "sub" }, plural(q.types.length, "question") +
+      (q.target ? " · score at least " + q.target + " out of " + q.types.length : "")));
+    var ol = el("ol", { class: "qlist" });
+    q.types.forEach(function (j) { ol.appendChild(el("li", null, esc(exName(j)))); });
+    c.appendChild(ol);
+    c.appendChild(el("p", null, "Answer every question, then submit to see your score. You can retake the quiz with new " +
+      "versions as many times as you like; your best score counts."));
+    c.appendChild(el("p", { class: "small" }, "While the quiz is open, practice and examples are locked. " +
+      "<b>The page notes each time you leave it</b> (switching tabs or apps, or minimizing). Keep it on screen; " +
+      "it's fine to have OneNote open beside it."));
+    if (prev && prev.best) c.appendChild(el("p", null, "Your best so far: <b>" + prev.best.score + " / " + q.types.length + "</b>"));
+    var a = el("div", { class: "actions" });
+    var go = el("button", { id: "oqstart" }, "Start quiz");
+    go.onclick = function () { oqNewAttempt(q); oqScreen(); };
+    var back = el("button", { class: "ghost", id: "oqback" }, "Back to practice");
+    back.onclick = function () { clearHash(); openMenu(); };
+    a.appendChild(go); a.appendChild(back);
+    c.appendChild(a);
+    app.appendChild(c);
+  }
+  function oqNewAttempt(q) {
+    state.oq = { code: q.code, types: q.types.slice(), target: q.target,
+      picks: q.types.map(function (j) { return pickVersion(state.recent[j], j); }),
+      answers: q.types.map(function () { return []; }), start: Date.now(), submitted: false,
+      away: { n: 0, ms: 0 }, hiddenAt: null };
+    save(state);
+  }
+  /* the leave log: the quiz page being hidden (other tab, other app, minimized) */
+  function finishAway() {
+    var oq = state.oq;
+    oq.away.n++; oq.away.ms += Math.max(0, Date.now() - oq.hiddenAt); oq.hiddenAt = null;
+    save(state);
+  }
+  function awayText(n, ms) {
+    if (!n) return "Didn't leave the quiz page";
+    var m = Math.round(ms / 60000);
+    return "Left the quiz page " + plural(n, "time") + " (" + (m < 1 ? "under a minute" : "about " + plural(m, "minute")) + ")";
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!quizOpen()) return;
+    if (document.visibilityState === "hidden") {
+      if (!state.oq.hiddenAt) { state.oq.hiddenAt = Date.now(); save(state); }
+    } else if (state.oq.hiddenAt) {
+      finishAway();
+      var n = document.getElementById("awaynote");
+      if (n) n.innerHTML = awayText(state.oq.away.n, state.oq.away.ms) + ".";
+    }
+  });
+
+  function oqScreen() {
+    clearApp();
+    var oq = state.oq, done = oq.submitted, Q = oq.types.length;
+    if (!done && oq.hiddenAt) finishAway();      // the page was closed or reloaded while hidden
+    var rec = state.quizzes[oq.code];
+    var head = el("div", { class: "card" });
+    head.appendChild(el("div", null, "<b>Quiz " + prettyQuiz(oq.code) + "</b>"));
+    head.appendChild(el("div", { class: "who" }, esc(state.name) + " · try " + ((rec ? rec.tries.length : 0) + (done ? 0 : 1)) +
+      (rec && rec.best ? " · best so far " + rec.best.score + "/" + Q : "")));
+    if (!done) {
+      head.appendChild(el("p", { class: "small", style: "margin:8px 0 0" },
+        "Practice and examples are locked until you submit. Leaving this page is noted: <span id=\"awaynote\">" +
+        awayText(oq.away.n, oq.away.ms) + ".</span>"));
+    }
+    var summary = el("div", { id: "summary" });
+    head.appendChild(summary);
+    app.appendChild(head);
+
+    var all = [];
+    oq.types.forEach(function (j, i) {
+      var v = EX[j].variants[oq.picks[i]];
+      var qc = el("div", { class: "card qcard" });
+      var qh = el("div", { class: "qhead" }, "Question " + (i + 1));
+      qc.appendChild(qh);
+      qc.appendChild(codeTag(j, oq.picks[i]));
+      var boxes = renderVariant(v, qc, "q" + i);
+      v.parts.forEach(function (part, k) { fillPart(part, boxes[k], oq.answers[i][k]); });
+      if (!done) {
+        qc.addEventListener("input", function () { record(i); });
+        qc.addEventListener("change", function () { record(i); });
+      }
+      app.appendChild(qc);
+      all.push({ v: v, boxes: boxes, card: qc, head: qh });
+    });
+    function record(i) {
+      var q = all[i];
+      oq.answers[i] = q.v.parts.map(function (part, k) { return readPart(part, q.boxes[k]); });
+      save(state);
+    }
+    var foot = el("div", { class: "card" });
+    var actions = el("div", { class: "actions", style: "margin-top:0" });
+    var msg = el("div", { class: "feedback" });
+    foot.appendChild(actions); foot.appendChild(msg);
+    app.appendChild(foot);
+
+    function markAll() {
+      var score = 0;
+      all.forEach(function (q, i) {
+        var right = true;
+        q.v.parts.forEach(function (part, k) { if (!gradePart(part, q.boxes[k], true).ok) right = false; });
+        if (right) score++;
+        q.card.classList.add(right ? "q-right" : "q-wrong");
+        q.head.innerHTML = "Question " + (i + 1) + (right ? " <span class=\"tag good\">&#10003; correct</span>"
+                                                           : " <span class=\"tag bad\">&#10007; not correct</span>");
+        lockInputs(q.card);
+      });
+      return score;
+    }
+    function showResults() {
+      var r = state.quizzes[oq.code], last = r.tries[r.tries.length - 1];
+      var html = "<div class=\"bigscore\">" + last.score + " / " + Q + "</div>" +
+        "<p class=\"center\">Try " + r.tries.length + " · " + mins(last.start, last.end) + " min · best so far <b>" +
+        r.best.score + " / " + Q + "</b></p><p class=\"center small\" id=\"awayresult\">" + awayText(last.away, last.awayMs) + "</p>";
+      if (oq.target) {
+        html += r.best.score >= oq.target
+          ? "<p class=\"center good-text\">You reached the goal of " + oq.target + " out of " + Q + ".</p>"
+          : "<p class=\"center\">The goal is " + oq.target + " out of " + Q + ". Look over the questions marked " +
+            "<span class=\"bad-text\">not correct</span>, practice those types, then retake the quiz.</p>";
+      }
+      summary.innerHTML = html;
+      actions.innerHTML = ""; actions.style.justifyContent = "center";
+      var row1 = el("div", { class: "actions", style: "justify-content:center" });
+      summary.appendChild(row1);
+      [row1, actions].forEach(function (row, n) {
+        var rt = el("button", { class: "oqretake", id: n ? "oqretake2" : "oqretake" }, "Retake with new versions");
+        rt.onclick = function () { oqNewAttempt(decodeQuiz(oq.code)); oqScreen(); };
+        var bk = el("button", { class: "ghost oqdone", id: n ? "oqdone2" : "oqdone" }, "Back to practice");
+        bk.onclick = function () { state.oq = null; save(state); clearHash(); openMenu(); };
+        row.appendChild(rt); row.appendChild(bk);
+      });
+    }
+
+    if (done) { markAll(); showResults(); }
+    else {
+      var submit = el("button", { id: "submit" }, "Submit quiz");
+      var confirmBlank = false;
+      submit.onclick = function () {
+        var blanks = 0;
+        all.forEach(function (q) {
+          var b = false;
+          q.v.parts.forEach(function (part, k) { if (gradePart(part, q.boxes[k], false).blank) b = true; });
+          if (b) blanks++;
+        });
+        if (blanks > 0 && !confirmBlank) {
+          confirmBlank = true;
+          msg.className = "feedback bad";
+          msg.innerHTML = (blanks === 1 ? "1 question has" : blanks + " questions have") + " a blank answer. " +
+            "Blank answers count as wrong. Press <b>Submit quiz</b> again to submit anyway.";
+          return;
+        }
+        all.forEach(function (q, i) { record(i); });
+        var score = markAll(), now = Date.now();
+        oq.submitted = true;
+        var r = state.quizzes[oq.code] || (state.quizzes[oq.code] = { tries: [], best: null });
+        var t = { score: score, start: oq.start, end: now, away: oq.away.n, awayMs: oq.away.ms };
+        r.tries.push(t);
+        if (!r.best || score > r.best.score) r.best = { score: score, at: now, away: oq.away.n };
+        save(state);
+        msg.className = "feedback";
+        showResults();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      actions.appendChild(submit);
+      app.onkeydown = function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); };
+    }
+    typeset(app);
+  }
+
+  /* ---------- the score sheet (open mode): practice and quizzes, each with a code ---------- */
+  function practiceCode(name, stamp, k, mixedOk) {
+    return makeCode(name, stamp, "P|" + k + "/" + NQ + (MIXED_GOAL ? "|M" + (mixedOk ? 1 : 0) : ""));
+  }
+  function quizRowCode(name, stamp, code, best, q, away) {
+    return makeCode(name, stamp, "Q|" + code + "|" + best + "/" + q + "|" + Math.min(99, away || 0));
+  }
+  function openSheet() {
+    clearApp();
+    var now = new Date(), stamp = minuteStamp(now), k = nChecks();
+    var c = el("div", { class: "card win" });
+    c.appendChild(el("div", { style: "font-size:2.4rem" }, allDone() ? "&#127942;" : "&#128221;"));
+    c.appendChild(el("h1", null, "Score sheet"));
+    c.appendChild(el("p", null, "<b>" + esc(state.name) + "</b> · <b>" + esc(DATA.title) + "</b>"));
+    c.appendChild(el("div", { class: "stamp" }, "Shown " + longTime(now)));
+    c.appendChild(el("h2", { class: "sheet-h" }, "Practice"));
+    c.appendChild(el("div", { class: "bigscore" }, gotChecks() + " / " + needChecks()));
+    c.appendChild(el("div", { class: "small" }, "check marks" +
+      (MIXED_GOAL ? " (problem types and mixed practice" + (mixedDone() ? "" : "; mixed practice not finished yet") + ")" : "")));
+    var t = el("table");
+    t.appendChild(el("tr", null, "<th>Problem type</th><th>Correct</th><th>Tries</th>" +
+      (DATA.streak ? "<th>Best streak</th>" : "") + "<th></th>"));
+    EX.forEach(function (ex, j) {
+      var s2 = state.types[j];
+      t.appendChild(el("tr", null, "<td>" + (j + 1) + ". " + esc(exName(j)) + "</td><td>" + s2.c + "</td><td>" + s2.a +
+        "</td>" + (DATA.streak ? "<td>" + s2.b + "</td>" : "") +
+        "<td class=\"good-text\" style=\"font-weight:800\">" + (isDone(j) ? "&#10003;" : "") + "</td>"));
+    });
+    if (MIXED) {
+      var mm = state.mixed;
+      t.appendChild(el("tr", { id: "mixedrow" }, "<td>Mixed practice</td><td>" + mm.c + "</td><td>" + mm.a + "</td>" +
+        (DATA.streak ? "<td>" + mm.b + "</td>" : "") +
+        "<td class=\"good-text\" style=\"font-weight:800\">" + (mixedDone() ? "&#10003;" : "") + "</td>"));
+    }
+    c.appendChild(t);
+    c.appendChild(el("div", { class: "small" }, "Practice code"));
+    c.appendChild(el("div", { class: "code", id: "vcode" }, practiceCode(state.name, stamp, k, mixedDone())));
+    var codes = Object.keys(state.quizzes).filter(function (cd) { return state.quizzes[cd].best; });
+    if (codes.length) {
+      c.appendChild(el("h2", { class: "sheet-h" }, "Quizzes"));
+      var qt = el("table", { id: "quiztable" });
+      qt.appendChild(el("tr", null, "<th>Quiz</th><th>Best</th><th>Tries</th><th>Left page*</th><th>Code</th>"));
+      codes.forEach(function (cd) {
+        var r = state.quizzes[cd], Q = decodeQuiz(cd).types.length;
+        qt.appendChild(el("tr", null, "<td>" + prettyQuiz(cd) + "</td><td><b>" + r.best.score + " / " + Q + "</b></td><td>" +
+          r.tries.length + "</td><td>" + (r.best.away || 0) + "</td><td class=\"rowcode\">" +
+          quizRowCode(state.name, stamp, cd, r.best.score, Q, r.best.away) + "</td>"));
+      });
+      c.appendChild(qt);
+      c.appendChild(el("div", { class: "small" }, "* times the quiz page was left during the best try"));
+    }
+    c.appendChild(el("p", { class: "small", style: "margin-top:14px" }, "Take a screenshot of this whole box and submit it."));
+    var back = el("button", { class: "ghost", id: "backpractice" }, "Back to practice");
+    back.onclick = function () { openMenu(); };
+    var a = el("div", { class: "actions", style: "justify-content:center" }); a.appendChild(back);
+    c.appendChild(a);
+    app.appendChild(c);
+  }
+
+  /* =====================================================================
+     QUIZ MODE: every exercise is one question; students answer them all,
+     submit, see their score (which questions were right, not the answers),
+     and can retake with new versions. The best score counts.
+     ===================================================================== */
+  function quizFresh(name) {
+    return { mode: "quiz", name: name, nq: NQ, started: Date.now(), tries: [], best: null, cur: null,
+             recent: EX.map(function () { return []; }) };
+  }
+  function quizNormalize(st) {
+    if (!st || st.mode !== "quiz" || !st.name) return null;
+    if (st.nq !== NQ) { st.tries = []; st.best = null; st.nq = NQ; st.cur = null; }
+    if (!st.recent || st.recent.length !== NQ) st.recent = EX.map(function () { return []; });
+    if (st.cur && (!st.cur.picks || st.cur.picks.length !== NQ ||
+        st.cur.picks.some(function (p, j) { return p >= EX[j].variants.length; }))) st.cur = null;
+    return st;
+  }
+  function quizArr() {
+    return ["q", state.name, toMin(state.started), NQ,
+      state.tries.map(function (t) { return [t.score, toMin(t.start), toMin(t.end)]; }),
+      state.best ? [state.best.score, toMin(state.best.at)] : null];
+  }
+  function quizFromArr(arr) {
+    if (arr[0] !== "q") return "That save code is for a different page.";
+    if (arr[3] !== NQ) return "That save code is from a different version of this quiz.";
+    var st = quizFresh(String(arr[1]));
+    st.started = arr[2] * 60000;
+    st.tries = (arr[4] || []).map(function (r) { return { score: r[0], start: r[1] * 60000, end: r[2] * 60000 }; });
+    st.best = arr[5] ? { score: arr[5][0], at: arr[5][1] * 60000 } : null;
+    state = st; save(state); quizStart();
+    return null;
+  }
+  function eligible(st) { return st.best !== null && (TARGET === null || st.best.score >= TARGET); }
+  function newAttempt() {
+    var picks = EX.map(function (ex, j) { return pickVersion(state.recent[j], j); });
+    state.cur = { picks: picks, answers: EX.map(function () { return []; }), start: Date.now(), submitted: false };
+    save(state);
+  }
+
+  function quizStart() {
+    clearApp();
+    var saved = quizNormalize(load());
+    if (saved) save(saved);
+    var c = startCard("This quiz has " + plural(NQ, "question") +
+      ". Answer all of them, then submit to see your score. You can retake the quiz as many times as you like, " +
+      "and you get new versions of the questions each time. " +
+      (TARGET !== null ? "Score at least <b>" + TARGET + " out of " + NQ + "</b> to finish. " : "Your best score counts. ") +
+      "Then take a screenshot of the score sheet and submit it.");
+    if (saved) {
+      var msg = "Welcome back, <b>" + esc(saved.name) + "</b>.";
+      if (saved.best) msg += " Your best score so far is <b>" + saved.best.score + " out of " + NQ + "</b>.";
+      c.appendChild(el("p", null, msg));
+      var a = el("div", { class: "actions" });
+      var cont = el("button", { id: "continue" }, saved.cur && !saved.cur.submitted ? "Resume my quiz" : "Take the quiz again");
+      cont.onclick = function () { state = saved; if (!state.cur || state.cur.submitted) newAttempt(); quizScreen(); };
+      a.appendChild(cont);
+      if (eligible(saved)) {
+        var sh = el("button", { class: "ghost", id: "sheet" }, "Show my score sheet");
+        sh.onclick = function () { state = saved; quizSheet(); };
+        a.appendChild(sh);
+      }
+      state = saved;
+      var sw = saveCodeWidget(quizArr);
+      a.appendChild(sw.button);
+      c.appendChild(a); c.appendChild(sw.box);
+      c.appendChild(loadCodeWidget(quizFromArr, "Loading a save code replaces the scores saved on this computer."));
+      c.appendChild(startFreshButton(saved.name, quizStart));
+    } else {
+      nameEntry(c, function (nm) { state = quizFresh(nm); newAttempt(); quizScreen(); });
+      c.appendChild(loadCodeWidget(quizFromArr));
+    }
+    app.appendChild(c);
+  }
+
+  function quizScreen() {
+    clearApp();
+    var cur = state.cur, done = cur.submitted;
+    var head = el("div", { class: "card" });
+    var top = el("div", { class: "topbar" });
+    var left = el("div");
+    left.appendChild(el("div", null, "<b>" + esc(DATA.title) + "</b>"));
+    left.appendChild(el("div", { class: "who" }, esc(state.name) + " · try " + (state.tries.length + (done ? 0 : 1)) +
+      (state.best ? " · best so far " + state.best.score + "/" + NQ : "")));
+    top.appendChild(left);
+    head.appendChild(top);
+    var summary = el("div", { id: "summary" });
+    head.appendChild(summary);
+    app.appendChild(head);
+
+    var all = [];
+    EX.forEach(function (ex, j) {
+      var v = ex.variants[cur.picks[j]];
+      var qc = el("div", { class: "card qcard" });
+      var qh = el("div", { class: "qhead" }, "Question " + (j + 1));
+      qc.appendChild(qh);
+      qc.appendChild(codeTag(j, cur.picks[j]));
+      var boxes = renderVariant(v, qc, "q" + j);
+      v.parts.forEach(function (part, k) { fillPart(part, boxes[k], cur.answers[j][k]); });
+      if (!done) {
+        qc.addEventListener("input", function () { record(j); });
+        qc.addEventListener("change", function () { record(j); });
+      }
+      app.appendChild(qc);
+      all.push({ v: v, boxes: boxes, card: qc, head: qh });
+    });
+    function record(j) {
+      var q = all[j];
+      cur.answers[j] = q.v.parts.map(function (part, k) { return readPart(part, q.boxes[k]); });
+      save(state);
+    }
+
+    var foot = el("div", { class: "card" });
+    var actions = el("div", { class: "actions", style: "margin-top:0" });
+    var msg = el("div", { class: "feedback" });
+    foot.appendChild(actions); foot.appendChild(msg);
+    app.appendChild(foot);
+
+    function markAll() {
+      var score = 0;
+      all.forEach(function (q, j) {
+        var right = true;
+        q.v.parts.forEach(function (part, k) { if (!gradePart(part, q.boxes[k], true).ok) right = false; });
+        if (right) score++;
+        q.card.classList.add(right ? "q-right" : "q-wrong");
+        q.head.innerHTML = "Question " + (j + 1) + (right ? " <span class=\"tag good\">&#10003; correct</span>"
+                                                           : " <span class=\"tag bad\">&#10007; not correct</span>");
+        lockInputs(q.card);
+        if (DATA.show_solution && q.v.solution) {
+          var sol = el("div", { class: "solution" }, q.v.solution);
+          var sb = el("button", { class: "ghost" }, "Show solution");
+          sb.onclick = function () { sol.style.display = "block"; typeset(sol); sb.classList.add("hidden"); };
+          var ar = el("div", { class: "actions" }); ar.appendChild(sb);
+          q.card.appendChild(ar); q.card.appendChild(sol);
+        }
+      });
+      return score;
+    }
+
+    function showResults() {
+      var last = state.tries[state.tries.length - 1];
+      var reached = eligible(state);
+      var html = "<div class=\"bigscore\">" + last.score + " / " + NQ + "</div>" +
+        "<p class=\"center\">Try " + state.tries.length + " · " + mins(last.start, last.end) + " min" +
+        " · best so far <b>" + state.best.score + " / " + NQ + "</b></p>";
+      if (TARGET !== null) {
+        html += reached
+          ? "<p class=\"center good-text\">You reached the goal of " + TARGET + " out of " + NQ + ". You can stop here, or retake the quiz to raise your best score.</p>"
+          : "<p class=\"center\">You need " + TARGET + " out of " + NQ + " to finish. Look over the questions marked " +
+            "<span class=\"bad-text\">not correct</span>, then retake the quiz with new versions.</p>";
+      }
+      summary.innerHTML = html;
+      actions.innerHTML = ""; actions.style.justifyContent = "center";
+      var row1 = el("div", { class: "actions", style: "justify-content:center" });
+      summary.appendChild(row1);
+      [row1, actions].forEach(function (row) {
+        if (reached) {
+          var s = el("button", { class: "sheet-btn" }, "See my score sheet");
+          s.onclick = quizSheet; row.appendChild(s);
+        }
+        var r = el("button", { class: (reached ? "ghost " : "") + "retake-btn" }, "Retake with new versions");
+        r.onclick = function () { newAttempt(); quizScreen(); };
+        row.appendChild(r);
+      });
+      var sw = saveCodeWidget(quizArr);
+      row1.appendChild(sw.button); summary.appendChild(sw.box);
+    }
+
+    if (done) {
+      markAll(); showResults();
+    } else {
+      var submit = el("button", { id: "submit" }, "Submit quiz");
+      var confirmBlank = false;
+      submit.onclick = function () {
+        var blanks = 0;
+        all.forEach(function (q) {
+          var b = false;
+          q.v.parts.forEach(function (part, k) { if (gradePart(part, q.boxes[k], false).blank) b = true; });
+          if (b) blanks++;
+        });
+        if (blanks > 0 && !confirmBlank) {
+          confirmBlank = true;
+          msg.className = "feedback bad";
+          msg.innerHTML = (blanks === 1 ? "1 question has" : blanks + " questions have") + " a blank answer. " +
+            "Blank answers count as wrong. Press <b>Submit quiz</b> again to submit anyway.";
+          return;
+        }
+        all.forEach(function (q, j) { record(j); });
+        var score = markAll();
+        var now = Date.now();
+        cur.submitted = true;
+        state.tries.push({ score: score, start: cur.start, end: now });
+        if (!state.best || score > state.best.score) state.best = { score: score, at: now };
+        save(state);
+        msg.className = "feedback";
+        showResults();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      actions.appendChild(submit);
+      app.onkeydown = function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT") e.preventDefault(); };
+    }
+    typeset(app);
+  }
+
+  function quizSheet() {
+    clearApp();
+    var at = new Date(state.best.at), stamp = minuteStamp(at);
+    var code = makeCode(state.name, stamp, state.best.score + "/" + NQ);
+    var c = el("div", { class: "card win" });
+    c.appendChild(el("div", { style: "font-size:2.4rem" }, state.best.score === NQ ? "&#127942;" : "&#127881;"));
+    c.appendChild(el("h1", null, "Score sheet"));
+    c.appendChild(el("p", null, "<b>" + esc(state.name) + "</b> · <b>" + esc(DATA.title) + "</b>"));
+    c.appendChild(el("div", { class: "bigscore" }, state.best.score + " / " + NQ));
+    c.appendChild(el("div", { class: "stamp" }, "Best score, reached " + longTime(at)));
+    var t = el("table");
+    t.appendChild(el("tr", null, "<th>Try</th><th>Score</th><th>Time</th>"));
+    state.tries.forEach(function (tr, i) {
+      t.appendChild(el("tr", null, "<td>" + (i + 1) + "</td><td>" + tr.score + " / " + NQ + "</td><td>" +
+        mins(tr.start, tr.end) + " min</td>"));
+    });
+    c.appendChild(t);
+    c.appendChild(el("div", { class: "small", style: "margin-top:14px" }, "Verification code"));
+    c.appendChild(el("div", { class: "code", id: "vcode" }, code));
+    c.appendChild(el("p", { class: "small" }, "Take a screenshot of this whole box and submit it."));
+    var again = el("button", { class: "ghost" }, "Retake to raise my score");
+    again.onclick = function () { newAttempt(); quizScreen(); };
+    var a = el("div", { class: "actions", style: "justify-content:center" }); a.appendChild(again);
+    c.appendChild(a);
+    app.appendChild(c);
+  }
+
+  /* =====================================================================
+     TEACHER VIEW: page.html#teacher (password). Present any problem type,
+     pull up a student's version by its code, reveal unlock codes, and check
+     score sheets. It never changes any student progress saved in the browser,
+     so a student view in another tab can be used to model the steps.
+     Each version has its own link: page.html#teacher/KMRTQZ
+     ===================================================================== */
+  function tlink(rest) { return "#teacher" + (rest ? "/" + rest : ""); }
+  function randomPractice(j, not) {
+    var lo = exn(j), n = EX[j].variants.length, k;
+    do { k = lo + randInt(n - lo); } while (k === not && n - lo > 1);
+    return k;
+  }
+  function bigCodeBox(label, word, id) {
+    var wrap = el("div");
+    var b = el("button", { class: "ghost", id: id }, "Show " + label);
+    var box = el("div", { class: "unlockbox hidden" },
+      "<div class=\"small\">" + label.charAt(0).toUpperCase() + label.slice(1) + "</div><div class=\"bigword\">" + word + "</div>");
+    b.onclick = function () {
+      box.classList.toggle("hidden");
+      b.textContent = (box.classList.contains("hidden") ? "Show " : "Hide ") + label;
+    };
+    wrap.appendChild(b); wrap.appendChild(box);
+    return { button: b, box: box };
+  }
+  function teacherHome(msg) {
+    clearApp();
+    document.body.classList.add("projecting");
+    var c = el("div", { class: "card proj" });
+    var top = el("div", { class: "topbar" });
+    top.appendChild(el("h1", { style: "margin:0" }, esc(DATA.title)));
+    top.appendChild(el("span", { class: "tbadge" }, "Teacher view"));
+    c.appendChild(top);
+    var box = el("div", { class: "codebox" });
+    var inp = el("input", { type: "text", id: "codein", placeholder: "Version code", maxlength: "8",
+                            autocomplete: "off", spellcheck: "false" });
+    var go = el("button", { id: "codego" }, "Show this version");
+    var out = el("div", { class: "small", style: "margin-top:6px" }, msg || "");
+    function lookup() {
+      var f = findCode(inp.value);
+      if (f) location.hash = tlink(versionCode(f.j, f.v));
+      else { out.innerHTML = "<span class=\"bad-text\">No version has that code.</span>"; inp.focus(); }
+    }
+    go.onclick = lookup;
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") lookup(); });
+    box.appendChild(inp); box.appendChild(go);
+    c.appendChild(box); c.appendChild(out);
+    c.appendChild(el("p", { class: "sub", style: "margin-top:22px" },
+      EXN > 0 ? "Or pick a class example or a random version:" : "Or pick a problem type to show a random version:"));
+    var list = el("div", { class: "types" });
+    EX.forEach(function (ex, j) {
+      var E = exn(j);
+      if (E === 0) {
+        var b = el("button", { class: "type-card", "data-j": String(j) },
+          "<div class=\"type-name\">" + (j + 1) + ". " + esc(exName(j)) + "</div>");
+        b.onclick = function () { location.hash = tlink(versionCode(j, randomPractice(j))); };
+        list.appendChild(b);
+        return;
+      }
+      var row = el("div", { class: "ttype", "data-j": String(j) });
+      row.appendChild(el("div", { class: "type-name" }, (j + 1) + ". " + esc(exName(j))));
+      var btns = el("div", { class: "actions", style: "margin-top:8px" });
+      for (var i = 0; i < E; i++) (function (i) {
+        var eb = el("button", { "data-ex": String(i) }, "Example " + (i + 1));
+        eb.onclick = function () { location.hash = tlink(versionCode(j, i)); };
+        btns.appendChild(eb);
+      })(i);
+      var rb = el("button", { class: "ghost", "data-random": String(j) }, "Random version");
+      rb.onclick = function () { location.hash = tlink(versionCode(j, randomPractice(j))); };
+      btns.appendChild(rb);
+      row.appendChild(btns);
+      list.appendChild(row);
+    });
+    c.appendChild(list);
+    var acts = el("div", { class: "actions" });
+    var all = null;
+    if (LOCKS) { all = bigCodeBox("code that unlocks everything", ALLWORD, "showall"); acts.appendChild(all.button); }
+    if (MODE !== "projector") {
+      var sv = el("button", { class: "ghost", id: "openstudent" }, "Open student view");
+      sv.onclick = function () { window.open(location.href.split("#")[0], "_blank"); };
+      acts.appendChild(sv);
+      if (MODE === "open") {
+        var mq = el("button", { class: "ghost", id: "makequiz" }, "Make a quiz");
+        mq.onclick = function () { location.hash = tlink("quiz"); };
+        acts.appendChild(mq);
+      }
+      var vf = el("button", { class: "ghost", id: "toverify" }, "Check a score sheet");
+      vf.onclick = function () { location.hash = tlink("verify"); };
+      acts.appendChild(vf);
+    }
+    c.appendChild(acts);
+    if (all) c.appendChild(all.box);
+    if (DATA.teacher) {
+      var fg = el("button", { class: "link small", id: "logout", style: "margin-top:18px" }, "Log out of teacher view on this computer");
+      fg.onclick = function () {
+        try { localStorage.removeItem(TEACHER_KEY); sessionStorage.removeItem(TEACHER_KEY); } catch (e) {}
+        teacherOK = false; location.hash = "";
+      };
+      c.appendChild(fg);
+    }
+    app.appendChild(c);
+  }
+  function teacherShow(j, vi) {
+    clearApp();
+    document.body.classList.add("projecting");
+    var ex = EX[j], n = ex.variants.length, v = ex.variants[vi];
+    var c = el("div", { class: "card proj" });
+    var top = el("div", { class: "topbar" });
+    var back = el("button", { class: "link", id: "projback" }, "&larr; Teacher view");
+    back.onclick = function () { location.hash = tlink(""); };
+    top.appendChild(back);
+    var isEx = vi < exn(j);
+    top.appendChild(el("div", { class: "proj-label", id: "projlabel" },
+      (isEx ? "<b>Class example " + (vi + 1) + "</b> · " : "") + "Version code <b>" + versionCode(j, vi) + "</b>"));
+    c.appendChild(top);
+    c.appendChild(el("div", { style: "font-weight:700;margin-bottom:4px" }, (j + 1) + ". " + esc(exName(j)) +
+      (isEx ? " · Example " + (vi + 1) : "")));
+    // the problem with working answer boxes, so you can model answering and checking
+    var boxes = renderVariant(v, c, "t");
+    var fb = el("div", { class: "feedback" });
+    var actions = el("div", { class: "actions" });
+    var chk = el("button", { id: "tcheck" }, "Check");
+    var rev = el("button", { class: "ghost", id: "reveal" }, "Reveal answer");
+    var nxt = el("button", { class: "ghost", id: "newversion" }, isEx ? "Random version" : "New version");
+    actions.appendChild(chk); actions.appendChild(rev);
+    if (isEx && vi + 1 < exn(j)) {
+      var ne = el("button", { class: "ghost", id: "nextexample" }, "Example " + (vi + 2));
+      ne.onclick = function () { location.hash = tlink(versionCode(j, vi + 1)); };
+      actions.appendChild(ne);
+    }
+    actions.appendChild(nxt);
+    var unl = null;
+    if (LOCKS) { unl = bigCodeBox("unlock code", UNLOCK[j], "showunlock"); actions.appendChild(unl.button); }
+    var cp = el("button", { class: "ghost", id: "copylink" }, "Copy link to this version");
+    var cpMsg = el("span", { class: "small", style: "align-self:center" });
+    actions.appendChild(cp); actions.appendChild(cpMsg);
+    c.appendChild(actions); c.appendChild(fb);
+    // the answer, shown below the problem when revealed
+    var ansBox = el("div", { class: "answerbox hidden", id: "answerbox" });
+    var ansList = el("div");
+    v.parts.forEach(function (part) {
+      var lab = part.label ? part.label + " " : (isChoice(part) ? "" : "Answer: ");
+      var span = "<span class=\"ans\">" + answerText(part) + "</span>";
+      if (canDropdown(part) && ansList.lastChild) ansList.lastChild.innerHTML += " " + span;   // a unit stays beside its number
+      else ansList.appendChild(el("div", { class: "part" }, lab + span));
+    });
+    ansBox.appendChild(ansList);
+    if (v.solution) ansBox.appendChild(el("div", { class: "solution", style: "display:block" }, v.solution));
+    c.appendChild(ansBox);
+    if (unl) c.appendChild(unl.box);
+    var hidden = el("textarea", { class: "hidden" });
+    c.appendChild(hidden);
+    app.appendChild(c);
+
+    function clearMarks() {
+      Array.prototype.forEach.call(c.querySelectorAll(".right, .wrong"), function (e) {
+        e.classList.remove("right"); e.classList.remove("wrong");
+      });
+    }
+    function check() {
+      clearMarks();
+      var blank = false, right = true;
+      v.parts.forEach(function (part, k) {
+        var g = gradePart(part, boxes[k], true);
+        if (g.blank) blank = true;
+        if (!g.ok) right = false;
+      });
+      if (blank) { clearMarks(); fb.className = "feedback bad"; fb.innerHTML = "Answer every part before checking."; return; }
+      fb.className = "feedback " + (right ? "good" : "bad");
+      fb.innerHTML = right ? "Correct!" : "Not quite.";
+    }
+    function newer() { location.hash = tlink(versionCode(j, randomPractice(j, vi))); }
+    chk.onclick = check;
+    c.addEventListener("input", function () { clearMarks(); fb.className = "feedback"; });
+    c.addEventListener("change", function () { clearMarks(); fb.className = "feedback"; });
+    c.onkeydown = function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type === "text") { e.preventDefault(); check(); } };
+    rev.onclick = function () {
+      ansBox.classList.toggle("hidden");
+      var shown = !ansBox.classList.contains("hidden");
+      rev.textContent = shown ? "Hide answer" : "Reveal answer";
+      if (shown) typeset(ansBox);
+    };
+    nxt.onclick = newer;
+    cp.onclick = function () { hidden.value = location.href; copyText(location.href, hidden, cpMsg); };
+    document.onkeydown = function (e) {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "r" || e.key === "R") rev.click();
+      else if (e.key === "n" || e.key === "N" || e.key === "ArrowRight") newer();
+    };
+    typeset(c);
+  }
+
+  /* ---------- checking an open-mode score sheet: type the name, the time, and
+     the codes; the page works out which scores those codes match ---------- */
+  function teacherVerifyOpen() {
+    clearApp();
+    var c = el("div", { class: "card" });
+    var back = el("button", { class: "link small", id: "verifyback", style: "margin-bottom:8px" }, "&larr; Teacher view");
+    back.onclick = function () { location.hash = tlink(""); };
+    c.appendChild(back);
+    c.appendChild(el("h1", null, "Check a score sheet"));
+    c.appendChild(el("p", { class: "sub" }, esc(DATA.title) + ": type in what's on the student's screenshot. " +
+      "The page works out which scores the codes match; compare them with the screenshot."));
+    var nm = el("input", { type: "text", id: "vname", placeholder: "Name as shown" });
+    var dt = el("input", { type: "datetime-local", id: "vtime" });
+    var pc = el("input", { type: "text", id: "vpcode", placeholder: "Practice code" });
+    [nm, dt, pc].forEach(function (x) { var r = el("div", { class: "actions" }); r.appendChild(x); c.appendChild(r); });
+    var rows = el("div");
+    c.appendChild(rows);
+    function addRow() {
+      var r = el("div", { class: "actions vqrow" });
+      r.appendChild(el("input", { type: "text", class: "vq", placeholder: "Quiz (e.g. DABB-CTJR)" }));
+      r.appendChild(el("input", { type: "text", class: "vqc", placeholder: "Its code" }));
+      rows.appendChild(r);
+    }
+    addRow();
+    var more = el("button", { class: "ghost small-btn", id: "vaddquiz", style: "margin-top:10px" }, "Add another quiz");
+    more.onclick = addRow;
+    c.appendChild(more);
+    var btn = el("button", { id: "verifygo" }, "Check");
+    var r2 = el("div", { class: "actions" }); r2.appendChild(btn); c.appendChild(r2);
+    var out = el("div", { id: "vout", style: "margin-top:12px" });
+    c.appendChild(out);
+    function norm(code) {
+      var g = String(code).trim().toUpperCase().replace(/\s/g, "");
+      if (g.indexOf("-") < 0 && g.length === 8) g = g.slice(0, 4) + "-" + g.slice(4);
+      return g;
+    }
+    btn.onclick = function () {
+      var name = nm.value, stamp = dt.value.slice(0, 16), lines = [];
+      if (!name.trim() || !stamp) { out.innerHTML = "<p class=\"bad-text\">Enter the name and the time first.</p>"; return; }
+      if (pc.value.trim()) {
+        var g = norm(pc.value), hit = -1;
+        var mixedHit = null;
+        for (var k = 0; k <= NQ && hit < 0; k++) {
+          if (MIXED_GOAL) {
+            if (practiceCode(name, stamp, k, true) === g) { hit = k; mixedHit = true; }
+            else if (practiceCode(name, stamp, k, false) === g) { hit = k; mixedHit = false; }
+          } else if (practiceCode(name, stamp, k) === g || makeCode(name, stamp, k + "/" + NQ) === g) hit = k;
+        }
+        lines.push(hit >= 0 ? "&#9989; Practice: <b>" + hit + " of " + NQ + "</b> problem types with a check mark" +
+                              (MIXED_GOAL ? "; mixed practice <b>" + (mixedHit ? "finished &#10003;" : "not finished") + "</b>" : "")
+                            : "&#10060; The practice code doesn't match this name and time.");
+      }
+      Array.prototype.forEach.call(rows.querySelectorAll(".vqrow"), function (r) {
+        var qv = r.querySelector(".vq").value, cv = r.querySelector(".vqc").value;
+        if (!qv.trim() && !cv.trim()) return;
+        var q = decodeQuiz(qv);
+        if (!q) { lines.push("&#10060; " + esc(qv) + " isn't a quiz code for this page."); return; }
+        var g2 = norm(cv), found = null, Q = q.types.length;
+        for (var sc = 0; sc <= Q && !found; sc++)
+          for (var aw = 0; aw <= 99 && !found; aw++)
+            if (quizRowCode(name, stamp, q.code, sc, Q, aw) === g2) found = [sc, aw];
+        lines.push(found ? "&#9989; Quiz " + prettyQuiz(q.code) + ": best <b>" + found[0] + " / " + Q + "</b>, left the page " +
+                           plural(found[1], "time") + " during that try"
+                         : "&#10060; The code for quiz " + prettyQuiz(q.code) + " doesn't match this name and time.");
+      });
+      out.innerHTML = lines.length ? lines.map(function (l) { return "<p>" + l + "</p>"; }).join("") +
+        "<p class=\"small\">A mismatch usually means a typo in the name or the wrong minute; otherwise the screenshot was edited.</p>"
+        : "<p class=\"small\">Enter at least one code.</p>";
+    };
+    app.appendChild(c);
+  }
+
+  /* ---------- the quiz builder (teacher view, open mode) ---------- */
+  var qbTypes = [], qbTarget = 0;
+  function teacherQuiz(code) {
+    var q = code ? decodeQuiz(code) : null;
+    if (q) { qbTypes = q.types.slice(); qbTarget = q.target; }
+    clearApp();
+    document.body.classList.add("projecting");
+    var c = el("div", { class: "card proj" });
+    var back = el("button", { class: "link", id: "quizback" }, "&larr; Teacher view");
+    back.onclick = function () { location.hash = tlink(""); };
+    c.appendChild(back);
+    c.appendChild(el("h1", { style: "margin-top:8px" }, "Make a quiz"));
+    c.appendChild(el("p", { class: "sub" }, "Add questions in order (a type can be used more than once). " +
+      "Every student gets new versions, never the class examples."));
+    var grid = el("div", { class: "qbgrid" });
+    var left = el("div");
+    left.appendChild(el("div", { class: "small" }, "Problem types"));
+    EX.slice(0, 24).forEach(function (ex, j) {
+      var b = el("button", { class: "ghost qbadd", "data-add": String(j) }, "+ " + (j + 1) + ". " + esc(exName(j)));
+      b.disabled = qbTypes.length >= QZ_MAX;
+      b.onclick = function () { qbTypes.push(j); if (qbTarget > qbTypes.length) qbTarget = 0; teacherQuiz(); };
+      left.appendChild(b);
+    });
+    var right = el("div");
+    right.appendChild(el("div", { class: "small" }, "This quiz"));
+    var ol = el("ol", { class: "qblist", id: "qblist" });
+    qbTypes.forEach(function (j, i) {
+      var li = el("li");
+      li.appendChild(el("span", null, esc(exName(j))));
+      var up = el("button", { class: "ghost small-btn", title: "Move up", "data-up": String(i) }, "&uarr;");
+      up.disabled = i === 0;
+      up.onclick = function () { var t = qbTypes[i - 1]; qbTypes[i - 1] = qbTypes[i]; qbTypes[i] = t; teacherQuiz(); };
+      var rm = el("button", { class: "ghost small-btn", title: "Remove", "data-rm": String(i) }, "&times;");
+      rm.onclick = function () { qbTypes.splice(i, 1); if (qbTarget > qbTypes.length) qbTarget = 0; teacherQuiz(); };
+      li.appendChild(up); li.appendChild(rm);
+      ol.appendChild(li);
+    });
+    right.appendChild(qbTypes.length ? ol : el("p", { class: "small" }, "No questions yet."));
+    var tl = el("label", { class: "small", style: "display:flex;gap:8px;align-items:center;margin-top:10px" });
+    tl.appendChild(el("span", null, "Goal score:"));
+    var sel = el("select", { id: "qbtarget" });
+    sel.appendChild(el("option", { value: "0" }, "none"));
+    for (var t = 1; t <= qbTypes.length; t++) sel.appendChild(el("option", { value: String(t) }, t + " out of " + qbTypes.length));
+    sel.value = String(qbTarget);
+    sel.onchange = function () { qbTarget = parseInt(sel.value, 10) || 0; teacherQuiz(); };
+    tl.appendChild(sel);
+    right.appendChild(tl);
+    grid.appendChild(left); grid.appendChild(right);
+    c.appendChild(grid);
+    if (qbTypes.length) {
+      var qc = encodeQuiz(qbTypes, qbTarget);
+      var studentUrl = location.href.split("#")[0] + "#quiz/" + qc;
+      var box = el("div", { class: "unlockbox" },
+        "<div class=\"small\">Student link to this quiz</div>" +
+        "<div class=\"quizlink\" id=\"quizlink\">" + esc(studentUrl) + "</div>" +
+        "<div class=\"small\">Quiz <b id=\"quizcode\">" + prettyQuiz(qc) + "</b> · " + plural(qbTypes.length, "question") +
+        (qbTarget ? " · goal " + qbTarget + " out of " + qbTypes.length : "") + "</div>");
+      c.appendChild(box);
+      var acts = el("div", { class: "actions" });
+      var cp = el("button", { id: "copyquiz" }, "Copy student link");
+      var cpMsg = el("span", { class: "small", style: "align-self:center" });
+      var hidden = el("textarea", { class: "hidden" });
+      cp.onclick = function () { hidden.value = studentUrl; copyText(studentUrl, hidden, cpMsg); };
+      var cpt = el("button", { class: "ghost", id: "copyquizteacher" }, "Copy link to edit this quiz later");
+      cpt.onclick = function () {
+        var url = location.href.split("#")[0] + tlink("quiz/" + qc);
+        hidden.value = url; copyText(url, hidden, cpMsg);
+      };
+      var clr = el("button", { class: "ghost", id: "clearquiz" }, "Start over");
+      clr.onclick = function () { qbTypes = []; qbTarget = 0; teacherQuiz(); };
+      acts.appendChild(cp); acts.appendChild(cpt); acts.appendChild(clr); acts.appendChild(cpMsg);
+      c.appendChild(acts); c.appendChild(hidden);
+    }
+    var lb = el("div", { class: "codebox", style: "margin-top:18px" });
+    var li2 = el("input", { type: "text", id: "qbload", placeholder: "Open a quiz code", autocomplete: "off", spellcheck: "false" });
+    var lg = el("button", { class: "ghost", id: "qbloadgo" }, "Open");
+    var lmsg = el("span", { class: "small", style: "align-self:center" });
+    lg.onclick = function () { var x = decodeQuiz(li2.value); if (x) teacherQuiz(x.code); else lmsg.innerHTML = "<span class=\"bad-text\">Not a quiz code for this page.</span>"; };
+    lb.appendChild(li2); lb.appendChild(lg); lb.appendChild(lmsg);
+    c.appendChild(lb);
+    app.appendChild(c);
+  }
+
+  /* ---------- checking a score sheet (inside the teacher view) ---------- */
+  function teacherVerify() {
+    clearApp();
+    var c = el("div", { class: "card" });
+    var back = el("button", { class: "link small", id: "verifyback", style: "margin-bottom:8px" }, "&larr; Teacher view");
+    back.onclick = function () { location.hash = tlink(""); };
+    c.appendChild(back);
+    c.appendChild(el("h1", null, "Check a score sheet"));
+    var what = MODE === "quiz" ? "the best score, and the time it was reached"
+      : "the number of check marks, and the time shown";
+    c.appendChild(el("p", { class: "sub" }, esc(DATA.title) + ": enter the student's name, " + what + ", from the screenshot."));
+    var nm = el("input", { type: "text", placeholder: "Name as shown" });
+    var dt = el("input", { type: "datetime-local" });
+    var sc = el("input", { type: "text", inputmode: "numeric",
+      placeholder: MODE === "quiz" ? "Best score, e.g. " + Math.max(1, NQ - 1) : "Check marks, e.g. " + NQ });
+    var cd = el("input", { type: "text", placeholder: "Code, e.g. 1A2B-3C4D" });
+    var out = el("p");
+    var btn = el("button", { id: "verifygo" }, "Check");
+    btn.onclick = function () {
+      var expect = makeCode(nm.value, dt.value.slice(0, 16), parseInt(sc.value, 10) + "/" + NQ);
+      var given = cd.value.trim().toUpperCase().replace(/\s/g, "");
+      if (given.indexOf("-") < 0 && given.length === 8) given = given.slice(0, 4) + "-" + given.slice(4);
+      out.innerHTML = given === expect ? "&#9989; The code matches." :
+        "&#10060; The code doesn't match. (Check the name spelling, the number, and the exact minute.)";
+    };
+    [nm, dt, sc, cd].forEach(function (x) { var r = el("div", { class: "actions" }); r.appendChild(x); c.appendChild(r); });
+    var r2 = el("div", { class: "actions" }); r2.appendChild(btn); c.appendChild(r2);
+    c.appendChild(out);
+    app.appendChild(c);
+  }
+
+  /* ---------- routing ---------- */
+  function route() {
+    var h = location.hash.replace(/^#/, "");
+    var parts = h.split("/");
+    if (parts[0] === "teacher" || MODE === "projector") {
+      var rest = parts[0] === "teacher" ? parts.slice(1).join("/") : "";
+      return teacherGate(function () {
+        if (!rest) return teacherHome();
+        if (rest === "verify" && MODE !== "projector") return MODE === "open" ? teacherVerifyOpen() : teacherVerify();
+        if (MODE === "open" && (rest === "quiz" || rest.indexOf("quiz/") === 0)) return teacherQuiz(rest.slice(5));
+        var f = findCode(rest);
+        return f ? teacherShow(f.j, f.v) : teacherHome("No version has the code " + esc(rest.toUpperCase()) + ".");
+      });
+    }
+    if (MODE === "open" && parts[0] === "quiz") return quizLink(parts[1] || "");
+    if (MODE === "quiz") quizStart(); else openStart();
+  }
+  /* a student opened a quiz link: sign in if needed, then the quiz */
+  function quizLink(code) {
+    var q = decodeQuiz(code);
+    if (!q) { clearHash(); return openStart(); }
+    var saved = openNormalize(load());
+    if (saved) {
+      save(saved); state = saved;
+      if (quizOpen() && state.oq.code !== q.code) return oqScreen();     // finish the quiz already open first
+      if (quizOpen()) return oqScreen();
+      return oqIntro(q);
+    }
+    clearApp();
+    var c = startCard("Quiz " + prettyQuiz(q.code) + ": " + plural(q.types.length, "question") + ".");
+    nameEntry(c, function (nm) { state = openFresh(nm); save(state); oqIntro(q); });
+    app.appendChild(c);
+  }
+  function clearHash() {
+    try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
+  }
+  init(decodePayload());
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>

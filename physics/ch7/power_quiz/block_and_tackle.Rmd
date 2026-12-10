@@ -1,0 +1,83 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- Ideal block and tackle: given mass, height raised, number of supporting strands.
+## ---- Find the work to raise the load, the pull force (tension in the rope), and the rope length pulled.
+## g = 10 m/s^2. The pull force always comes out a whole number.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE, big.mark = ",")
+units <- c("N", "m", "J", "kg", "W", "s")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+repeat {
+  m <- pick(c(5:20, 24, 25, 30, 36, 40, 45, 48, 50, 60))
+  h <- pick(1:4)
+  n <- pick(2:6)
+  W <- m * 10; work <- W * h; Tn <- W / n; L <- n * h
+  if (Tn == round(Tn) && L != n && Tn != L) break
+}
+shown <- sample(c(paste0("* mass of the load: $", fmt(m), "$ kg"),
+                  paste0("* height the load rises: $", fmt(h), "$ m"),
+                  paste0("* supporting strands: $", n, "$")))
+```
+
+Question
+========
+
+An ideal (frictionless) [block and tackle](https://en.wikipedia.org/wiki/Block_and_tackle) lifts a load at a steady speed. Use $g = 10$ m/s$^2$, so the load's weight is $m \times 10$.
+
+* The pull force (the tension in the rope) is the weight shared by the supporting strands: weight $\div$ strands.
+* The rope length pulled is strands $\times$ height.
+
+Given:
+
+`r paste(shown, collapse = "\n")`
+
+Work to raise the load: ##ANSWER1## ##ANSWER2##
+
+Pull force (tension in the rope): ##ANSWER3## ##ANSWER4##
+
+Rope length pulled: ##ANSWER5## ##ANSWER6##
+
+Answerlist
+----------
+* work
+* N
+* m
+* J
+* kg
+* W
+* s
+* pull force
+* N
+* m
+* J
+* kg
+* W
+* s
+* rope length
+* N
+* m
+* J
+* kg
+* W
+* s
+
+Solution
+========
+
+Weight $= `r fmt(m)` \times 10 = `r fmt(W)`$ N
+
+$$\text{work} = \text{weight} \times \text{height} = `r fmt(W)` \times `r fmt(h)` = `r fmt(work)` \text{ J}$$
+
+$$\text{pull force} = \text{weight} \div \text{strands} = `r fmt(W)` \div `r n` = `r fmt(Tn)` \text{ N}$$
+
+$$\text{rope length} = \text{strands} \times \text{height} = `r n` \times `r fmt(h)` = `r fmt(L)` \text{ m}$$
+
+**Check:** pull force $\times$ rope length $= `r fmt(Tn)` \times `r fmt(L)` = `r fmt(Tn * L)`$ J, the same as the work to raise the load. An ideal block and tackle makes the pull force smaller, but you pull a longer rope, so the work is the same.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice|num|schoice|num|schoice
+exsolution: `r work`|`r unit_sol("J")`|`r Tn`|`r unit_sol("N")`|`r L`|`r unit_sol("m")`
+extol: 0.001|0|0.001|0|0.001|0
+exname: Ideal block and tackle
