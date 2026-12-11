@@ -1,0 +1,84 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- KE <-> gravitational PE with no friction (g = 10, weight = m x 10).
+## ---- Up: speed at the bottom -> KE -> height reached. Down: height -> PE -> speed at the bottom.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE, big.mark = ",")
+is_whole <- function(x) abs(x - round(x)) < 1e-9
+units <- c("J", "N", "m", "m/s", "kg")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+ctx <- list(
+  list(who = "a skier",        place = "a snowy hill",    m = c(40, 50, 60, 70), v = 2:8),
+  list(who = "a skateboarder", place = "a ramp",          m = c(30, 40, 50),     v = 2:6),
+  list(who = "a bike rider",   place = "a hill",          m = c(40, 50, 60),     v = 2:8))
+cx <- ctx[[sample.int(length(ctx), 1L)]]
+repeat {
+  m <- pick(cx$m); v <- pick(cx$v); KE <- m * v^2 / 2
+  if (is_whole(KE) && KE <= 2000) break
+}
+KE <- round(KE); h <- v^2 / 20; W <- m * 10
+down <- runif(1) < 0.4
+
+if (!down) {
+  story <- sprintf("At the bottom of %s, %s is moving at $%s$ m/s and coasts straight up the slope.", cx$place, cx$who, fmt(v))
+  shown <- c(paste0("* mass: $", fmt(m), "$ kg"), paste0("* speed at the bottom: $", fmt(v), "$ m/s"))
+  ask1 <- "kinetic energy at the bottom"; ask2 <- "highest height reached"; a2 <- h; u2 <- "m"
+  sol <- c(sprintf("\\text{KE} = \\tfrac{1}{2} \\times %s \\times %s^2 = \\tfrac{1}{2} \\times %s \\times %s = %s \\text{ J}", fmt(m), fmt(v), fmt(m), fmt(v^2), fmt(KE)),
+           sprintf("\\text{At the top, all of it is PE: } \\text{PE} = %s \\text{ J}", fmt(KE)),
+           sprintf("\\text{weight} = %s \\times 10 = %s \\text{ N}", fmt(m), fmt(W)),
+           sprintf("\\text{height} = \\text{PE} \\div \\text{weight} = %s \\div %s = %s \\text{ m}", fmt(KE), fmt(W), fmt(h)))
+} else {
+  story <- sprintf("%s starts from rest at the top of %s and coasts down.", sub("^a", "A", cx$who), cx$place)
+  shown <- c(paste0("* mass: $", fmt(m), "$ kg"), paste0("* height of the top: $", fmt(h), "$ m"))
+  ask1 <- "potential energy at the top"; ask2 <- "speed at the bottom"; a2 <- v; u2 <- "m/s"
+  sol <- c(sprintf("\\text{weight} = %s \\times 10 = %s \\text{ N}", fmt(m), fmt(W)),
+           sprintf("\\text{PE} = \\text{weight} \\times \\text{height} = %s \\times %s = %s \\text{ J}", fmt(W), fmt(h), fmt(KE)),
+           sprintf("\\text{At the bottom, all of it is KE: } \\text{KE} = %s \\text{ J}, \\quad \\tfrac{1}{2} \\times %s = %s", fmt(KE), fmt(m), fmt(m / 2)),
+           sprintf("v^2 = %s \\div %s = %s, \\quad v = \\sqrt{%s} = %s \\text{ m/s}", fmt(KE), fmt(m / 2), fmt(v^2), fmt(v^2), fmt(v)))
+}
+```
+
+Question
+========
+
+`r story` Assume no friction or air resistance, and use $g = 10$ m/s².
+
+$$\text{PE} = \text{weight} \times \text{height} \qquad \text{weight} = m \times 10 \qquad \text{KE} = \tfrac{1}{2} \times m \times v^2$$
+
+Given:
+
+`r paste(shown, collapse = "\n")`
+
+Find the `r ask1`: ##ANSWER1## ##ANSWER2##
+
+Find the `r ask2`: ##ANSWER3## ##ANSWER4##
+
+Answerlist
+----------
+* `r ask1`
+* J
+* N
+* m
+* m/s
+* kg
+* `r ask2`
+* J
+* N
+* m
+* m/s
+* kg
+
+Solution
+========
+
+`r paste0("$$", sol, "$$", collapse = "\n\n")`
+
+The mass doesn't change the answer: a heavier rider has more energy, but also more weight to lift.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice|num|schoice
+exsolution: `r KE`|`r unit_sol("J")`|`r a2`|`r unit_sol(u2)`
+extol: 0.001|0|0.001|0
+exname: Coasting height

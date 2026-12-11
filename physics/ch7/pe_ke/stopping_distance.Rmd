@@ -1,0 +1,92 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- Stopping: force x distance = 1/2 m v^2. Find KE, then the stopping distance (or the force),
+## ---- then the heat made (equal to the KE removed).
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE, big.mark = ",")
+is_whole <- function(x) abs(x - round(x)) < 1e-9
+units <- c("J", "N", "m", "m/s", "kg")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+ctx <- list(
+  list(text = "A kid on a bike brakes to a stop.", what = "the kid and bike", fname = "braking force", heatwhere = "the brakes",
+       m = c(30, 40, 50, 60), v = 2:8, F = c(50, 100, 150, 200, 250, 300, 400)),
+  list(text = "A sled slides across flat snow until friction stops it.", what = "the sled and rider", fname = "friction force", heatwhere = "the snow and the sled",
+       m = c(20, 30, 40, 50), v = 2:6, F = c(20, 40, 50, 60, 80, 100)),
+  list(text = "A shopper pulls back on a rolling shopping cart to stop it.", what = "the cart", fname = "stopping force", heatwhere = "the shopper's body and the wheels",
+       m = c(10, 20, 30), v = 1:3, F = c(10, 15, 20, 30, 40, 60)))
+cx <- ctx[[sample.int(length(ctx), 1L)]]
+repeat {
+  m <- pick(cx$m); v <- pick(cx$v); F <- pick(cx$F)
+  KE <- m * v^2 / 2; d <- KE / F
+  if (is_whole(KE) && KE <= 2000 && is_whole(2 * d) && d >= 1 && d <= 60) break
+}
+KE <- round(KE); d <- round(d, 1)
+findF <- runif(1) < 0.4
+
+shown <- c(paste0("* mass of ", cx$what, ": $", fmt(m), "$ kg"),
+           paste0("* starting speed: $", fmt(v), "$ m/s"),
+           if (findF) paste0("* stopping distance: $", fmt(d), "$ m") else paste0("* ", cx$fname, ": $", fmt(F), "$ N"))
+if (findF) {
+  ask2 <- cx$fname; a2 <- F; u2 <- "N"
+  s2 <- sprintf("\\text{force} = \\text{KE} \\div \\text{distance} = %s \\div %s = %s \\text{ N}", fmt(KE), fmt(d), fmt(F))
+} else {
+  ask2 <- "stopping distance"; a2 <- d; u2 <- "m"
+  s2 <- sprintf("\\text{distance} = \\text{KE} \\div \\text{force} = %s \\div %s = %s \\text{ m}", fmt(KE), fmt(F), fmt(d))
+}
+sol <- c(sprintf("\\text{KE} = \\tfrac{1}{2} \\times %s \\times %s^2 = \\tfrac{1}{2} \\times %s \\times %s = %s \\text{ J}", fmt(m), fmt(v), fmt(m), fmt(v^2), fmt(KE)),
+         "\\text{force} \\times \\text{distance} = \\text{KE}",
+         s2)
+```
+
+Question
+========
+
+`r cx$text` To stop, the work done by the `r cx$fname` must remove all of the kinetic energy.
+
+$$\text{force} \times \text{distance} = \tfrac{1}{2} \times m \times v^2$$
+
+Given:
+
+`r paste(shown, collapse = "\n")`
+
+Find the kinetic energy before stopping: ##ANSWER1## ##ANSWER2##
+
+Find the `r ask2`: ##ANSWER3## ##ANSWER4##
+
+How much heat is made while stopping? ##ANSWER5## ##ANSWER6##
+
+Answerlist
+----------
+* kinetic energy
+* J
+* N
+* m
+* m/s
+* kg
+* `r ask2`
+* J
+* N
+* m
+* m/s
+* kg
+* heat
+* J
+* N
+* m
+* m/s
+* kg
+
+Solution
+========
+
+`r paste0("$$", sol, "$$", collapse = "\n\n")`
+
+All `r fmt(KE)` J of kinetic energy turns into heat (in `r cx$heatwhere`), so the heat is `r fmt(KE)` J. The total energy stays the same; it just changes form.
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice|num|schoice|num|schoice
+exsolution: `r KE`|`r unit_sol("J")`|`r a2`|`r unit_sol(u2)`|`r KE`|`r unit_sol("J")`
+extol: 0.001|0|0.001|0|0.001|0
+exname: Stopping distance

@@ -1,0 +1,79 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- Kinetic energy: either (mass, velocity) -> KE, or (mass, KE) -> speed.
+## ---- Sometimes the object moves West (negative velocity) to show KE is never negative.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE, big.mark = ",")
+is_whole <- function(x) abs(x - round(x)) < 1e-9
+units <- c("J", "N", "m", "m/s", "kg")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+ctx <- list(
+  list(text = "A cart rolls along the floor.",        what = "the cart",         m = 1:4,             v = 1:6),
+  list(text = "A bowling ball rolls down the lane.",  what = "the bowling ball", m = 4:7,             v = 2:8),
+  list(text = "A student jogs across the field.",     what = "the student",      m = c(40, 50, 60),   v = 2:5),
+  list(text = "A dog runs across the yard.",          what = "the dog",          m = c(10, 20, 30),   v = 2:8))
+cx <- ctx[[sample.int(length(ctx), 1L)]]
+repeat {
+  m <- pick(cx$m); v <- pick(cx$v); KE <- m * v^2 / 2
+  if (is_whole(KE) && KE <= 1000) break
+}
+KE <- round(KE)
+reverse <- runif(1) < 0.4          # give the KE, ask for the speed
+west    <- !reverse && runif(1) < 0.4
+
+if (!reverse) {
+  vel <- if (west) paste0("$-", fmt(v), "$ m/s (moving West)") else paste0("$", fmt(v), "$ m/s (moving East)")
+  shown <- c(paste0("* mass of ", cx$what, ": $", fmt(m), "$ kg"),
+             paste0("* velocity of ", cx$what, ": ", vel))
+  ask <- "kinetic energy"; ans <- KE; u <- "J"
+  vs <- if (west) paste0("(-", fmt(v), ")") else fmt(v)
+  sol <- c(sprintf("\\text{KE} = \\tfrac{1}{2} \\times m \\times v^2 = \\tfrac{1}{2} \\times %s \\times %s^2 = \\tfrac{1}{2} \\times %s \\times %s = %s \\text{ J}",
+                   fmt(m), vs, fmt(m), fmt(v^2), fmt(KE)))
+  note <- if (west) "Squaring a negative number gives a positive number, so KE is positive even when the object moves West. KE is never negative." else ""
+} else {
+  shown <- c(paste0("* mass of ", cx$what, ": $", fmt(m), "$ kg"),
+             paste0("* kinetic energy of ", cx$what, ": $", fmt(KE), "$ J"))
+  ask <- "speed"; ans <- v; u <- "m/s"
+  sol <- c(sprintf("\\tfrac{1}{2} \\times m = \\tfrac{1}{2} \\times %s = %s", fmt(m), fmt(m / 2)),
+           sprintf("v^2 = \\text{KE} \\div %s = %s \\div %s = %s", fmt(m / 2), fmt(KE), fmt(m / 2), fmt(v^2)),
+           sprintf("v = \\sqrt{%s} = %s \\text{ m/s}", fmt(v^2), fmt(v)))
+  note <- ""
+}
+```
+
+Question
+========
+
+`r cx$text`
+
+$$\text{KE} = \tfrac{1}{2} \times m \times v^2$$
+
+Given:
+
+`r paste(shown, collapse = "\n")`
+
+Find the `r ask`: ##ANSWER1## ##ANSWER2##
+
+Answerlist
+----------
+* `r ask`
+* J
+* N
+* m
+* m/s
+* kg
+
+Solution
+========
+
+`r paste0("$$", sol, "$$", collapse = "\n\n")`
+
+`r note`
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice
+exsolution: `r ans`|`r unit_sol(u)`
+extol: 0.001|0
+exname: Kinetic energy

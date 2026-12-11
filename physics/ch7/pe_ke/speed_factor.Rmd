@@ -1,0 +1,73 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- Speed factor: KE and stopping distance both grow with v^2.
+## ---- Mode A: speed is multiplied by k -> factor k^2 and the new value.
+## ---- Mode B: the value is multiplied by k^2 -> speed factor k and the new speed.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE, big.mark = ",")
+units <- c("J", "N", "m", "m/s", "kg")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+ctx <- list(
+  list(text = "A cart rolls across the floor.", q = "kinetic energy", qu = "J",
+       v1 = 1:3, Q1 = c(2, 3, 4, 5, 6, 10), why = "Kinetic energy depends on $v^2$."),
+  list(text = "A car brakes to a stop. The braking force is the same every time.", q = "stopping distance", qu = "m",
+       v1 = c(5, 10), Q1 = c(2, 3, 4, 5, 6), why = "The brakes must remove all of the kinetic energy, and kinetic energy depends on $v^2$, so stopping distance does too."),
+  list(text = "A kid on a bike brakes to a stop. The braking force is the same every time.", q = "stopping distance", qu = "m",
+       v1 = 2:3, Q1 = c(1, 2, 3), why = "The brakes must remove all of the kinetic energy, and kinetic energy depends on $v^2$, so stopping distance does too."))
+cx <- ctx[[sample.int(length(ctx), 1L)]]
+v1 <- pick(cx$v1); Q1 <- pick(cx$Q1); k <- pick(2:4)
+v2 <- k * v1; Q2 <- k^2 * Q1
+modeB <- runif(1) < 0.35
+
+if (!modeB) {
+  story <- sprintf("At $%s$ m/s, the %s is $%s$ %s. Then the speed changes to $%s$ m/s.", fmt(v1), cx$q, fmt(Q1), cx$qu, fmt(v2))
+  ask1 <- paste0("By what factor does the ", cx$q, " change? (How many times as large?)")
+  a1 <- k^2
+  ask2 <- paste0("the new ", cx$q); a2 <- Q2; u2 <- cx$qu
+  sol <- c(sprintf("\\text{speed factor} = %s \\div %s = %s", fmt(v2), fmt(v1), fmt(k)),
+           sprintf("\\text{%s factor} = %s^2 = %s", cx$q, fmt(k), fmt(k^2)),
+           sprintf("\\text{new %s} = %s \\times %s = %s \\text{ %s}", cx$q, fmt(k^2), fmt(Q1), fmt(Q2), cx$qu))
+} else {
+  story <- sprintf("At $%s$ m/s, the %s is $%s$ %s. At a faster speed, the %s is $%s$ %s.", fmt(v1), cx$q, fmt(Q1), cx$qu, cx$q, fmt(Q2), cx$qu)
+  ask1 <- "By what factor did the speed change? (How many times as fast?)"
+  a1 <- k
+  ask2 <- "the new speed"; a2 <- v2; u2 <- "m/s"
+  sol <- c(sprintf("\\text{%s factor} = %s \\div %s = %s", cx$q, fmt(Q2), fmt(Q1), fmt(k^2)),
+           sprintf("\\text{speed factor} = \\sqrt{%s} = %s", fmt(k^2), fmt(k)),
+           sprintf("\\text{new speed} = %s \\times %s = %s \\text{ m/s}", fmt(k), fmt(v1), fmt(v2)))
+}
+```
+
+Question
+========
+
+`r cx$text` `r story`
+
+`r ask1` ##ANSWER1##
+
+Find `r ask2`: ##ANSWER2## ##ANSWER3##
+
+Answerlist
+----------
+* factor
+* `r ask2`
+* J
+* N
+* m
+* m/s
+* kg
+
+Solution
+========
+
+`r cx$why` Multiplying the speed by $k$ multiplies the `r cx$q` by $k^2$.
+
+`r paste0("$$", sol, "$$", collapse = "\n\n")`
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|num|schoice
+exsolution: `r a1`|`r a2`|`r unit_sol(u2)`
+extol: 0.001|0.001|0
+exname: Speed factor

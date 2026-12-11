@@ -1,0 +1,149 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- random setup ---------------------------------------------------------
+## A lattice triangle with no horizontal or vertical sides. Its smallest
+## covering rectangle (horizontal and vertical sides) has one vertex of the
+## triangle at a corner and the other two strictly inside the two far sides,
+## so the triangle's area is the rectangle minus three right triangles.
+## Students find: the rectangle's area, the triangle's area, the length of one
+## side, and the altitude to that side (2 * area / side), rationalized.
+## Built in a standard position, then flipped/turned and moved.
+
+pick <- function(x) x[sample.int(length(x), 1L)]
+pickl <- function(x) x[[sample.int(length(x), 1L)]]   # one element of a list
+gcd <- function(a, b) if (b == 0) abs(a) else gcd(b, a %% b)
+num_text <- function(x) if (x == round(x)) as.character(x) else sprintf("%.1f", x)
+## sqrt(n) simplified: c(k, m) with sqrt(n) = k sqrt(m), m squarefree
+simp <- function(n) { k <- 1; m <- n; f <- 2
+  while (f * f <= m) { while (m %% (f * f) == 0) { m <- m / (f * f); k <- k * f }; f <- f + 1 }
+  c(k, m) }
+## LaTeX for sqrt(n), simplified
+rad_tex <- function(n) { s <- simp(n)
+  if (s[2] == 1) return(as.character(s[1]))
+  paste0(if (s[1] == 1) "" else s[1], "\\sqrt{", s[2], "}") }
+## LaTeX for num / sqrt(n), rationalized and reduced: num sqrt(m) / (k m)
+over_rad_tex <- function(num, n) {
+  s <- simp(n); k <- s[1]; m <- s[2]
+  den <- k * m; g <- gcd(num, den); a <- num / g; d <- den / g
+  top <- if (m == 1) as.character(a) else paste0(if (a == 1) "" else a, "\\sqrt{", m, "}")
+  if (d == 1) top else paste0("\\frac{", top, "}{", d, "}")
+}
+
+repeat {
+  W <- pick(4:10); H <- pick(4:9)
+  a <- pick(1:(H - 1)); b <- pick(1:(W - 1))
+  T1 <- b * (H - a) / 2; T2 <- (W - b) * H / 2; T3 <- a * W / 2
+  area <- W * H - T1 - T2 - T3
+  if (area >= 5 && area <= 0.6 * W * H) break     # not too thin, not almost the whole box
+}
+pts <- rbind(c(0, a), c(b, H), c(W, 0))
+## one of the 8 flips/turns of the square, then a shift
+f <- pick(1:8)
+flip <- function(p) switch(f, p, c(-p[1], p[2]), c(p[1], -p[2]), -p, rev(p), c(-p[2], p[1]), c(p[2], -p[1]), -rev(p))
+q <- t(apply(pts, 1, flip))
+q[, 1] <- q[, 1] - min(q[, 1]) + pick(-3:3)
+q[, 2] <- q[, 2] - min(q[, 2]) + pick(-3:3)
+q <- q[sample.int(3L), ]       # random order of the vertices
+labs <- pickl(list(c("A", "B", "C"), c("J", "K", "L"), c("P", "Q", "R"), c("D", "E", "F")))
+pt <- function(i) paste0(labs[i], " = (", q[i, 1], ", ", q[i, 2], ")")
+bw <- diff(range(q[, 1])); bh <- diff(range(q[, 2]))
+tris <- sort(c(T1, T2, T3))
+
+## the side i-j, and the altitude from the opposite vertex k
+k <- pick(1:3); ij <- setdiff(1:3, k); i <- ij[1]; j <- ij[2]
+dx <- q[j, 1] - q[i, 1]; dy <- q[j, 2] - q[i, 2]
+n2 <- dx^2 + dy^2                       # side length squared
+side <- sqrt(n2)
+alt <- 2 * area / side
+sideName <- paste0("\\overline{", labs[i], labs[j], "}")              # the segment (has a length)
+lineName <- paste0("\\overleftrightarrow{", labs[i], labs[j], "}")      # the line containing it
+## the foot of the altitude (for the picture), and whether it lands outside the side
+tfoot <- ((q[k, 1] - q[i, 1]) * dx + (q[k, 2] - q[i, 2]) * dy) / n2
+foot <- q[i, ] + tfoot * c(dx, dy)
+outside <- tfoot < 0 || tfoot > 1
+## the radical step for the side: simplified only if it simplifies
+s <- simp(n2)
+side_tex <- if (s[1] == 1 && s[2] > 1) paste0("\\sqrt{", n2, "}") else paste0("\\sqrt{", n2, "} = ", rad_tex(n2))
+alt_tex <- over_rad_tex(2 * area, n2)
+first_frac <- paste0("\\frac{", 2 * area, "}{", rad_tex(n2), "}")
+rationalize_note <- if (s[2] == 1) "" else
+  paste0(" Multiplying the top and bottom by $\\sqrt{", s[2], "}$ rationalizes the denominator.")
+```
+
+Question
+========
+
+Triangle $`r paste(labs, collapse = "")`$ has vertices $`r pt(1)`$, $`r pt(2)`$, and $`r pt(3)`$.
+
+```{r, echo = FALSE, fig.dim = c(4, 4)}
+plot_tri <- function(solution = FALSE) {
+  par(mar = c(2, 2, 0.5, 0.5))
+  xr <- range(q[, 1]) + c(-1, 1); yr <- range(q[, 2]) + c(-1, 1)
+  plot(NA, xlim = xr, ylim = yr, asp = 1, xlab = "", ylab = "", las = 1, cex.axis = 0.8)
+  usr <- par("usr")      # the range actually drawn (asp = 1 widens one direction)
+  abline(v = ceiling(usr[1]):floor(usr[2]), h = ceiling(usr[3]):floor(usr[4]), col = "grey85")
+  if (xr[1] <= 0 && xr[2] >= 0) abline(v = 0, col = "grey40")
+  if (yr[1] <= 0 && yr[2] >= 0) abline(h = 0, col = "grey40")
+  if (solution) {
+    rect(min(q[, 1]), min(q[, 2]), max(q[, 1]), max(q[, 2]), border = "grey30", lty = 2, lwd = 1.5)
+    if (outside) {       # extend the side to reach the foot of the altitude
+      ends <- rbind(q[i, ], q[j, ], foot)
+      o <- order(ends[, 1] * dx + ends[, 2] * dy)
+      segments(ends[o[1], 1], ends[o[1], 2], ends[o[3], 1], ends[o[3], 2], col = "#2f5fb3", lty = 3, lwd = 1.5)
+    }
+    segments(q[k, 1], q[k, 2], foot[1], foot[2], col = "firebrick", lwd = 2.5)
+    points(foot[1], foot[2], pch = 19, col = "firebrick", cex = 0.7)
+  }
+  polygon(q[, 1], q[, 2], border = "#2f5fb3", lwd = 2.5, col = adjustcolor("#2f5fb3", 0.12))
+  points(q[, 1], q[, 2], pch = 19, col = "#2f5fb3")
+  cen <- colMeans(q)
+  for (v in 1:3) {
+    dirv <- q[v, ] - cen; dirv <- dirv / sqrt(sum(dirv^2))
+    text(q[v, 1] + 0.45 * dirv[1], q[v, 2] + 0.45 * dirv[2], labs[v], font = 2, xpd = NA)
+  }
+}
+plot_tri()
+```
+\
+
+Give exact values (like `2*sqrt(5)` or `12*sqrt(13)/13`).
+
+a. Find the area of the smallest rectangle with horizontal and vertical sides that contains the triangle. ##ANSWER1##
+
+b. Find the area of the triangle. (Hint: subtract areas from the rectangle.) ##ANSWER2##
+
+c. Find the length of $`r sideName`$. ##ANSWER3##
+
+d. Find the length of the altitude from $`r labs[k]`$ to $`r lineName`$. ##ANSWER4##
+
+Answerlist
+----------
+* rectangle area
+* triangle area
+* side length
+* altitude length
+
+Solution
+========
+
+```{r, echo = FALSE, fig.dim = c(4, 4)}
+plot_tri(solution = TRUE)
+```
+\
+
+a. The smallest such rectangle (dashed) is $`r bw`$ by $`r bh`$, so its area is $`r bw * bh`$.
+
+b. One vertex of the triangle is a corner of the rectangle, and the other two lie on its sides. The parts of the rectangle outside the triangle are three right triangles, with areas $`r num_text(tris[1])`$, $`r num_text(tris[2])`$, and $`r num_text(tris[3])`$ (each is half the product of its legs). So the triangle's area is $`r bw * bh` - `r num_text(tris[1])` - `r num_text(tris[2])` - `r num_text(tris[3])` = `r num_text(area)`$.
+
+c. By the distance formula, $`r labs[i]``r labs[j]` = \sqrt{`r if (dx < 0) paste0("(", dx, ")") else dx`^2 + `r if (dy < 0) paste0("(", dy, ")") else dy`^2} = `r side_tex`$.
+
+d. Using $`r sideName`$ as the base, the area is $\frac{1}{2} \cdot \text{base} \cdot \text{height}$, and the height is the altitude $h$ from $`r labs[k]`$ to $`r lineName`$, the line containing that side (red). So
+$$`r num_text(area)` = \frac{1}{2} \cdot `r rad_tex(n2)` \cdot h \quad\text{so}\quad h = `r first_frac` = `r alt_tex`$$
+`r rationalize_note` `r if (outside) "Here the altitude lands outside the triangle, on the line containing the side (dotted), because the triangle is obtuse." else ""`
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|num|num|num
+exsolution: `r bw * bh`|`r sprintf("%.15g", area)`|`r sprintf("%.15g", side)`|`r sprintf("%.15g", alt)`
+extol: 0
+exname: Altitude length from area

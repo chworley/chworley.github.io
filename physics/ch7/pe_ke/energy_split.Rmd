@@ -1,0 +1,111 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- Launched straight up, no air resistance. Total energy stays the same:
+## ---- total = PE + KE at every height. Find total (or launch speed), PE and KE at height h,
+## ---- speed at h, and the highest point.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE, big.mark = ",")
+is_whole <- function(x) abs(x - round(x)) < 1e-9
+units <- c("J", "N", "m", "m/s", "kg")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+ctx <- list(
+  list(text = "An arrow is shot straight up from a bow.", what = "arrow", giver = "The bow gives the arrow",
+       m = c(0.02, 0.04, 0.05), v0 = c(30, 40, 50, 60)),
+  list(text = "A ball is thrown straight up.", what = "ball", giver = "The throw gives the ball",
+       m = c(0.1, 0.2, 0.5), v0 = c(20, 30)))
+cx <- ctx[[sample.int(length(ctx), 1L)]]
+repeat {
+  m <- pick(cx$m); v0 <- pick(cx$v0)
+  vh <- pick(seq(10, v0 - 10, by = 10))
+  E <- m * v0^2 / 2; KEh <- m * vh^2 / 2
+  if (is_whole(E) && is_whole(KEh)) break
+}
+E <- round(E); KEh <- round(KEh); PEh <- E - KEh
+h <- (v0^2 - vh^2) / 20; H <- v0^2 / 20; W <- m * 10
+giveE <- runif(1) < 0.4
+
+if (!giveE) {
+  shown <- c(paste0("* mass of the ", cx$what, ": $", fmt(m), "$ kg"),
+             paste0("* launch speed: $", fmt(v0), "$ m/s"))
+  ask1 <- "total energy"; a1 <- E; u1 <- "J"
+  s1 <- sprintf("\\text{total} = \\text{KE at launch} = \\tfrac{1}{2} \\times %s \\times %s^2 = %s \\times %s = %s \\text{ J}", fmt(m), fmt(v0), fmt(m / 2), fmt(v0^2), fmt(E))
+} else {
+  shown <- c(paste0("* mass of the ", cx$what, ": $", fmt(m), "$ kg"),
+             paste0("* ", cx$giver, " $", fmt(E), "$ J of kinetic energy at launch."))
+  ask1 <- "launch speed"; a1 <- v0; u1 <- "m/s"
+  s1 <- sprintf("v^2 = \\text{KE} \\div (\\tfrac{1}{2} \\times m) = %s \\div %s = %s, \\quad v = %s \\text{ m/s}", fmt(E), fmt(m / 2), fmt(v0^2), fmt(v0))
+}
+sol <- c(s1,
+         sprintf("\\text{weight} = %s \\times 10 = %s \\text{ N}", fmt(m), fmt(W)),
+         sprintf("\\text{PE at } %s \\text{ m} = %s \\times %s = %s \\text{ J}", fmt(h), fmt(W), fmt(h), fmt(PEh)),
+         sprintf("\\text{KE at } %s \\text{ m} = %s - %s = %s \\text{ J}", fmt(h), fmt(E), fmt(PEh), fmt(KEh)),
+         sprintf("v^2 = %s \\div %s = %s, \\quad v = %s \\text{ m/s}", fmt(KEh), fmt(m / 2), fmt(vh^2), fmt(vh)),
+         sprintf("\\text{At the top, KE} = 0 \\text{, so PE} = %s \\text{ J: } \\text{height} = %s \\div %s = %s \\text{ m}", fmt(E), fmt(E), fmt(W), fmt(H)))
+```
+
+Question
+========
+
+`r cx$text` Assume no air resistance, and use $g = 10$ m/s². The total energy stays the same the whole way up:
+
+$$\text{total energy} = \text{PE} + \text{KE} \qquad \text{PE} = \text{weight} \times \text{height} \qquad \text{KE} = \tfrac{1}{2} \times m \times v^2$$
+
+Given:
+
+`r paste(shown, collapse = "\n")`
+
+Find the `r ask1`: ##ANSWER1## ##ANSWER2##
+
+At a height of `r fmt(h)` m, find the potential energy: ##ANSWER3## ##ANSWER4##
+
+At a height of `r fmt(h)` m, find the kinetic energy: ##ANSWER5## ##ANSWER6##
+
+At a height of `r fmt(h)` m, find the speed: ##ANSWER7## ##ANSWER8##
+
+Find the highest height the `r cx$what` reaches: ##ANSWER9## ##ANSWER10##
+
+Answerlist
+----------
+* `r ask1`
+* J
+* N
+* m
+* m/s
+* kg
+* PE at that height
+* J
+* N
+* m
+* m/s
+* kg
+* KE at that height
+* J
+* N
+* m
+* m/s
+* kg
+* speed at that height
+* J
+* N
+* m
+* m/s
+* kg
+* highest height
+* J
+* N
+* m
+* m/s
+* kg
+
+Solution
+========
+
+`r paste0("$$", sol, "$$", collapse = "\n\n")`
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice|num|schoice|num|schoice|num|schoice|num|schoice
+exsolution: `r a1`|`r unit_sol(u1)`|`r PEh`|`r unit_sol("J")`|`r KEh`|`r unit_sol("J")`|`r vh`|`r unit_sol("m/s")`|`r H`|`r unit_sol("m")`
+extol: 0.001|0|0.001|0|0.001|0|0.001|0|0.001|0
+exname: Energy split on the way up

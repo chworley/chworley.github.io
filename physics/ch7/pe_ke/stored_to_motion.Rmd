@@ -1,0 +1,74 @@
+```{r, echo = FALSE, results = "hide"}
+## ---- Stored (elastic) energy becomes motion.
+## ---- elastic PE = average force x stretch distance; then KE = PE gives the launch speed.
+pick <- function(x) x[sample.int(length(x), 1L)]
+fmt  <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE, big.mark = ",")
+is_whole <- function(x) abs(x - round(x)) < 1e-9
+units <- c("J", "N", "m", "m/s", "kg")
+unit_sol <- function(u) paste(as.integer(units == u), collapse = "")
+
+ctx <- list(
+  list(text = "A toy spring launcher is pushed in and then released, launching a ball.", what = "ball", dword = "pushed in",
+       m = c(0.02, 0.04, 0.05, 0.1), v = 2:10, d = c(0.05, 0.1, 0.2)),
+  list(text = "A slingshot is pulled back and then released, launching a pebble.", what = "pebble", dword = "pulled back",
+       m = c(0.01, 0.02, 0.05), v = c(10, 20, 30), d = c(0.2, 0.25, 0.4, 0.5)),
+  list(text = "An archer draws a bow and then releases it, launching an arrow.", what = "arrow", dword = "drawn back",
+       m = c(0.02, 0.04, 0.05), v = c(30, 40, 50, 60), d = c(0.5, 0.6)))
+cx <- ctx[[sample.int(length(ctx), 1L)]]
+repeat {
+  m <- pick(cx$m); v <- pick(cx$v); d <- pick(cx$d)
+  E <- m * v^2 / 2; F <- E / d
+  if (is_whole(E) && E >= 1 && is_whole(F) && F >= 5 && F <= 300) break
+}
+E <- round(E); F <- round(F)
+
+shown <- c(paste0("* mass of the ", cx$what, ": $", fmt(m), "$ kg"),
+           paste0("* average force: $", fmt(F), "$ N"),
+           paste0("* distance ", cx$dword, ": $", fmt(d), "$ m"))
+sol <- c(sprintf("\\text{stored energy} = \\text{average force} \\times \\text{distance} = %s \\times %s = %s \\text{ J}", fmt(F), fmt(d), fmt(E)),
+         sprintf("\\text{KE} = %s \\text{ J}, \\quad \\tfrac{1}{2} \\times m = \\tfrac{1}{2} \\times %s = %s", fmt(E), fmt(m), fmt(m / 2)),
+         sprintf("v^2 = %s \\div %s = %s, \\quad v = \\sqrt{%s} = %s \\text{ m/s}", fmt(E), fmt(m / 2), fmt(v^2), fmt(v^2), fmt(v)))
+```
+
+Question
+========
+
+`r cx$text` Assume all of the stored energy becomes kinetic energy of the `r cx$what`.
+
+$$\text{stored energy} = \text{average force} \times \text{distance} \qquad\qquad \text{KE} = \tfrac{1}{2} \times m \times v^2$$
+
+Given:
+
+`r paste(shown, collapse = "\n")`
+
+Find the stored energy: ##ANSWER1## ##ANSWER2##
+
+Find the launch speed of the `r cx$what`: ##ANSWER3## ##ANSWER4##
+
+Answerlist
+----------
+* stored energy
+* J
+* N
+* m
+* m/s
+* kg
+* launch speed
+* J
+* N
+* m
+* m/s
+* kg
+
+Solution
+========
+
+`r paste0("$$", sol, "$$", collapse = "\n\n")`
+
+Meta-information
+================
+extype: cloze
+exclozetype: num|schoice|num|schoice
+exsolution: `r E`|`r unit_sol("J")`|`r v`|`r unit_sol("m/s")`
+extol: 0.001|0|0.001|0
+exname: Stored energy to motion
