@@ -1,0 +1,386 @@
+---
+title: "Honors Geometry Practice Test (T2 Test 1)"
+output: pdf_document
+geometry: margin=0.8in
+fontsize: 12pt
+header-includes: |
+  \pagenumbering{gobble}
+  \newcommand{\ansblank}{\rule{1.1in}{0.4pt}}
+  \newcommand{\anspoint}{$\Big($\rule{0.75in}{0.4pt}$,\ $\rule{0.75in}{0.4pt}$\Big)$}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, fig.align = "center")
+
+## a coordinate grid with axes, numbered every 2
+grid_plot <- function(xlim, ylim) {
+  par(mar = c(2.2, 2.2, 0.3, 0.3))
+  plot(NA, xlim = xlim, ylim = ylim, asp = 1, xlab = "", ylab = "", axes = FALSE, xaxs = "i", yaxs = "i")
+  usr <- par("usr")
+  abline(v = ceiling(usr[1]):floor(usr[2]), h = ceiling(usr[3]):floor(usr[4]), col = "grey80", lwd = 0.6)
+  abline(v = 0, h = 0, col = "grey20", lwd = 1.2)
+  ev <- function(r) seq(ceiling(r[1] / 2) * 2, floor(r[2] / 2) * 2, 2)
+  axis(1, at = ev(usr[1:2]), pos = usr[3], lwd = 0, cex.axis = 0.75, padj = -1)
+  axis(2, at = ev(usr[3:4]), pos = usr[1], lwd = 0, cex.axis = 0.75, las = 1, hadj = 0.6)
+}
+## a triangle with labeled vertices (labels pushed away from the middle)
+draw_tri <- function(P, labs, off = 0.6) {
+  polygon(P[, 1], P[, 2], lwd = 2)
+  points(P[, 1], P[, 2], pch = 19, cex = 0.8)
+  cen <- colMeans(P)
+  for (i in 1:3) {
+    u <- P[i, ] - cen; u <- u / sqrt(sum(u^2))
+    text(P[i, 1] + off * u[1], P[i, 2] + off * u[2], labs[i], font = 2, xpd = NA)
+  }
+}
+## an arc for an angle at V from direction a1 to a2 (degrees, counterclockwise)
+arc <- function(V, a1, a2, r) {
+  t <- seq(a1, a2, length.out = 40) * pi / 180
+  lines(V[1] + r * cos(t), V[2] + r * sin(t), lwd = 1.2)
+}
+## label an angle: a point partway out at direction ang from V; adj says which way the text runs from it
+lab <- function(V, ang, txt, adj, d = 0.9) text(V[1] + d * cos(ang * pi / 180), V[2] + d * sin(ang * pi / 180), txt,
+  cex = 0.95, adj = adj)
+## the wrench picture for the torque questions (line = TRUE adds the dashed line of the force)
+draw_wrench <- function(line = TRUE) {
+  grid_plot(c(-3, 7), c(-1, 5))
+  if (line) { clip(-3, 7, -1, 5); abline(a = 5, b = -1 / 2, lty = 2, lwd = 1.3) }
+  ## an open-end wrench: one outline whose inside grips four faces of the hexagonal bolt
+  th <- atan2(2, 6); R <- 0.45; Ro <- 0.9; hw <- 0.2; E <- c(6, 2)       # bolt size, head size, handle half-width
+  u <- c(cos(th), sin(th)); w <- c(-u[2], u[1]); d <- pi / 180; a0 <- asin(hw / Ro)
+  arc1 <- seq(th - 128 * d, th - a0, length.out = 30)                    # outside of the head, up to the handle
+  cap <- seq(th - pi / 2, th + pi / 2, length.out = 20)                  # rounded end of the handle
+  arc2 <- seq(th + a0, th + 128 * d, length.out = 30)                    # outside of the head, past the handle
+  inner <- th + (120 - 60 * (0:4)) * d                                   # four faces of the bolt
+  polygon(c(Ro * cos(arc1), E[1] - hw * w[1], E[1] + hw * cos(cap), Ro * cos(th + a0), Ro * cos(arc2), R * cos(inner)),
+          c(Ro * sin(arc1), E[2] - hw * w[2], E[2] + hw * sin(cap), Ro * sin(th + a0), Ro * sin(arc2), R * sin(inner)),
+          col = "grey90", border = "black", lwd = 1.3)
+  k <- th + (0:5) * pi / 3
+  polygon(R * cos(k), R * sin(k), col = "grey75", border = "black", lwd = 1.3)   # the bolt
+  arrows(6, 2, 4, 3, lwd = 3, length = 0.14)                           # the force
+  text(5.05, 2.95, "F", font = 4, cex = 1.3)
+  text(-1.35, -0.75, "bolt", cex = 0.85); text(5.3, 1.2, "(6, 2)", cex = 0.8)
+}
+```
+
+**Name:** \rule{4in}{0.4pt}
+
+Show your work. Give exact answers, with radicals simplified and denominators rationalized. Put your final answers in the box on each page.
+
+## 1. Two pairs of parallel lines
+
+Lines $p \parallel q$ and $r \parallel s$.
+
+```{r, fig.width = 6, fig.height = 3.3}
+par(mar = c(0, 0, 0, 0))
+plot(NA, xlim = c(-4.6, 6.6), ylim = c(-3, 3.1), asp = 1, axes = FALSE, xlab = "", ylab = "")
+D <- function(a) c(cos(a * pi / 180), sin(a * pi / 180))
+## each line: a point on it and its direction (degrees)
+L <- list(p = list(c(0, 0.8), 0), q = list(c(0, -1.8), 0), t = list(c(-2.4, -1.8), 60),
+          r = list(c(1.36, 0.8), 130), s = list(c(3.6, 0.8), 130))
+meet <- function(a, b) {
+  P <- L[[a]][[1]]; u <- D(L[[a]][[2]]); Q <- L[[b]][[1]]; v <- D(L[[b]][[2]])
+  cr <- function(x, y) x[1] * y[2] - x[2] * y[1]
+  P + cr(Q - P, v) / cr(u, v) * u
+}
+for (k in names(L)) { P <- L[[k]][[1]]; u <- D(L[[k]][[2]]); segments(P[1] - 12 * u[1], P[2] - 12 * u[2], P[1] + 12 * u[1], P[2] + 12 * u[2], lwd = 1.6) }
+## arrowhead marks for parallel lines (n = 1 or 2)
+chevron <- function(P, d, n) {
+  u <- D(d); w <- D(d + 90)
+  for (i in seq_len(n) - 1) {
+    c0 <- P + i * 0.13 * u
+    lines(c(c0[1] - 0.13 * u[1] + 0.09 * w[1], c0[1], c0[1] - 0.13 * u[1] - 0.09 * w[1]),
+          c(c0[2] - 0.13 * u[2] + 0.09 * w[2], c0[2], c0[2] - 0.13 * u[2] - 0.09 * w[2]), lwd = 1.5)
+  }
+}
+chevron(c(-3.6, 0.8), 0, 1); chevron(c(-3.6, -1.8), 0, 1)
+chevron(L$r[[1]] + 1.3 * D(310), 310, 2); chevron(L$s[[1]] + 1.3 * D(310), 310, 2)
+## an angle mark from direction a1 to a2 (counterclockwise), labeled at its middle
+mark <- function(V, a1, a2, txt, r = 0.32, d = 0.62) {
+  t <- seq(a1, a2, length.out = 30) * pi / 180
+  lines(V[1] + r * cos(t), V[2] + r * sin(t), lwd = 1.1)
+  text(V[1] + d * cos((a1 + a2) / 2 * pi / 180), V[2] + d * sin((a1 + a2) / 2 * pi / 180), txt, cex = 0.95)
+}
+mark(meet("t", "q"), 0, 60, expression(60 * degree), d = 0.68)
+mark(meet("t", "r"), 240, 310, expression(70 * degree), d = 0.68)
+mark(meet("r", "q"), 130, 180, "a"); mark(meet("t", "p"), 240, 360, "b"); mark(meet("r", "p"), 180, 310, "c")
+mark(meet("s", "q"), 310, 360, "d"); mark(meet("s", "p"), 0, 130, "e"); mark(meet("t", "q"), 180, 240, "f")
+V <- meet("t", "r")
+nm <- function(xy, txt) text(xy[1], xy[2], txt, font = 3, cex = 1.15)
+nm(c(-4.3, 1.05), "p"); nm(c(-4.3, -1.55), "q"); nm(V + 0.62 * D(60) + c(0.22, 0), "t")
+nm(V + 0.62 * D(130) - c(0.22, 0), "r"); nm(L$s[[1]] + 1.6 * D(130) - c(0.25, 0), "s")
+```
+
+Find the measure of each lettered angle, $a$ through $f$.
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l@{\qquad}r@{\ }l}
+\multicolumn{4}{l}{\textbf{Answers}} \\
+$a =$ & \ansblank & $d =$ & \ansblank \\
+$b =$ & \ansblank & $e =$ & \ansblank \\
+$c =$ & \ansblank & $f =$ & \ansblank
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 2. Parallel lines
+
+Lines $p$ and $q$ are parallel.
+
+```{r, fig.width = 4.8, fig.height = 3}
+par(mar = c(0, 0, 0, 0))
+plot(NA, xlim = c(-4.6, 4.6), ylim = c(-2.4, 2.4), asp = 1, axes = FALSE, xlab = "", ylab = "")
+th <- 15; phi <- th + 70                     # the parallel lines' direction, and the transversal's
+u <- c(cos(th * pi / 180), sin(th * pi / 180)); v <- c(cos(phi * pi / 180), sin(phi * pi / 180))
+base <- list(c(0, 1.2), c(0, -1.2))           # a point on each parallel line (top, bottom)
+X <- lapply(base, function(b) { s <- (b[2] * u[1] - b[1] * u[2]) / (v[2] * u[1] - v[1] * u[2]); s * v })
+for (k in 1:2) {
+  b <- base[[k]]
+  arrows(b[1] - 4.4 * u[1], b[2] - 4.4 * u[2], b[1] + 4.4 * u[1], b[2] + 4.4 * u[2], code = 3, length = 0.1, lwd = 2)
+  text(b[1] + 4.4 * u[1], b[2] + 4.4 * u[2] + 0.3, c("p", "q")[k], font = 3, cex = 1.2)
+}
+arrows(-2.25 * v[1], -2.25 * v[2], 2.25 * v[1], 2.25 * v[2], code = 3, length = 0.1, lwd = 2)   # the transversal
+P1 <- X[[1]]; P2 <- X[[2]]
+arc(P1, 180 + th, 180 + phi, 0.35);  lab(P1, 222, expression((2 * x + 18) * degree), c(1, 1), d = 0.7)
+arc(P2, phi, 180 + th, 0.3);         lab(P2, 160, expression((4 * x + 6) * degree), c(1, 0), d = 0.5)
+arc(P2, 180 + phi, 360 + th, 0.3);   lab(P2, (180 + phi + 360 + th) / 2, expression(y * degree), c(0, 1), d = 0.55)
+arc(P1, th, phi, 0.3);               lab(P1, (th + phi) / 2, expression(z * degree), c(0, 0), d = 0.55)
+```
+
+Find $x$, $y$, and $z$.
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l}
+\multicolumn{2}{l}{\textbf{Answers}} \\
+$x =$ & \ansblank \\
+$y =$ & \ansblank \\
+$z =$ & \ansblank
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 3. The closest point
+
+A straight road runs along the line $y = -2x + 7$. Your friend's house is at $F = (5, 4)$.
+
+```{r, fig.width = 3.6, fig.height = 3.6}
+grid_plot(c(-1, 8), c(-1, 8))
+clip(-1, 8, -1, 8)
+abline(a = 7, b = -2, lwd = 2)
+points(5, 4, pch = 19)
+text(5.45, 4.35, "F", font = 2)
+```
+
+a. What point on the road is closest to the house? Draw a diagram as part of your work. (Hint: the answer is not a lattice point.)
+
+\vfill
+
+b. How far is the house from the road?
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l}
+\multicolumn{2}{l}{\textbf{Answers}} \\
+a. closest point: & \anspoint \\
+b. distance: & \ansblank
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 4. Centroid
+
+Triangle $ABC$ has vertices $A = (0, 0)$, $B = (6, 12)$, and $C = (12, 8)$.
+
+```{r, fig.width = 3.5, fig.height = 3.5}
+grid_plot(c(-1, 13), c(-1, 13))
+draw_tri(rbind(c(0, 0), c(6, 12), c(12, 8)), c("A", "B", "C"))
+```
+
+Find the **centroid** $G$, where the medians meet. *A median connects the midpoint of a side to the opposite vertex.* Draw all three medians on the grid as best you can. (Give EXACT coordinates.)
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l}
+\multicolumn{2}{l}{\textbf{Answers}} \\
+$G =$ & \anspoint
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 5. Orthocenter
+
+Triangle $ABC$ has vertices $A = (0, 0)$, $B = (6, 12)$, and $C = (12, 8)$.
+
+```{r, fig.width = 3.5, fig.height = 3.5}
+grid_plot(c(-1, 13), c(-1, 13))
+draw_tri(rbind(c(0, 0), c(6, 12), c(12, 8)), c("A", "B", "C"))
+```
+
+Find the **orthocenter** $H$, where the lines containing the altitudes meet. *An altitude line is perpendicular to the opposite side and goes through a vertex.* Draw all three altitude lines on the grid as best you can. (Give EXACT coordinates.)
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l}
+\multicolumn{2}{l}{\textbf{Answers}} \\
+$H =$ & \anspoint
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 6. Circumcenter
+
+Triangle $ABC$ has vertices $A = (0, 0)$, $B = (6, 12)$, and $C = (12, 8)$.
+
+```{r, fig.width = 3.5, fig.height = 3.5}
+grid_plot(c(-1, 13), c(-1, 13))
+draw_tri(rbind(c(0, 0), c(6, 12), c(12, 8)), c("A", "B", "C"))
+```
+
+Find the **circumcenter** $O$, where the perpendicular bisectors of the sides meet. *A perpendicular bisector goes through the midpoint of a side and is perpendicular to that side.* Draw all three perpendicular bisectors on the grid as best you can. (Give EXACT coordinates.)
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l}
+\multicolumn{2}{l}{\textbf{Answers}} \\
+$O =$ & \anspoint
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 7. Area and Altitude Length
+
+Triangle $ABC$ has vertices $A = (0, 0)$, $B = (6, 12)$, and $C = (12, 8)$.
+
+```{r, fig.width = 3.5, fig.height = 3.5}
+grid_plot(c(-1, 13), c(-1, 13))
+draw_tri(rbind(c(0, 0), c(6, 12), c(12, 8)), c("A", "B", "C"))
+```
+
+a. Find the area of triangle $ABC$.
+
+\vfill
+
+b. Find the length of the altitude from point $A$ to line $\overleftrightarrow{BC}$.
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l}
+\multicolumn{2}{l}{\textbf{Answers}} \\
+a. area: & \ansblank \\
+b. altitude length: & \ansblank
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 8. Torque: force times lever arm
+
+A wrench is turning a bolt at the origin. You push on the end of the wrench, at $(6, 2)$, with force $\vec F = \langle -2, 1 \rangle$. Distances are in meters and forces in newtons (a giant wrench!). How well a push turns a bolt is called **torque**.
+
+```{r, fig.width = 4.4, fig.height = 3.4}
+draw_wrench(line = TRUE)
+```
+
+One way to find torque: torque = (size of the force) $\times$ (lever arm). The **lever arm** is the *shortest* distance from the bolt to the line the force acts along (dashed). It is not the length of the wrench.
+
+a. Find an equation of the dashed line, through $(6, 2)$ in the direction of $\vec F$.
+
+\vfill
+
+b. Find the lever arm: the shortest distance from the bolt to the dashed line.
+
+\vfill
+
+c. Find the size of $\vec F$, and multiply to get the torque.
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l}
+\multicolumn{2}{l}{\textbf{Answers}} \\
+a. dashed line: & \ansblank \\
+b. lever arm: & \ansblank \\
+c. torque: & \ansblank
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 9. Torque: a parallelogram
+
+A wrench is turning a bolt at the origin. You push on the end of the wrench, at $(6, 2)$, with force $\vec F = \langle -2, 1 \rangle$. Distances are in meters and forces in newtons (a giant wrench!). How well a push turns a bolt is called **torque**.
+
+```{r, fig.width = 4.4, fig.height = 3.4}
+draw_wrench(line = FALSE)
+```
+
+Another way to find torque: torque = the area of the parallelogram with sides $\vec r = \langle 6, 2 \rangle$ (from the bolt to where you push) and $\vec F$, both drawn starting at the bolt. This area is called the size of the **cross product** $\vec r \times \vec F$.
+
+a. Draw this parallelogram on the grid and find its area. How does it compare with the torque you get from force times lever arm?
+
+\vfill
+
+b. Show that $r_x F_y - r_y F_x$ gives the same number.
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l}
+\multicolumn{2}{l}{\textbf{Answers}} \\
+a. area (torque): & \ansblank \\
+b. $r_x F_y - r_y F_x =$ & \ansblank
+\end{tabular}}
+\end{flushright}
+
+\newpage
+
+## 10. Isosceles triangles inside each other
+
+In triangle $ABC$, $AB = AC$. Point $D$ is on $\overline{AC}$ so that $AD = BD = BC$ (marked with tick marks).
+
+```{r, fig.width = 3, fig.height = 4.2}
+par(mar = c(0, 0, 0, 0))
+h <- tan(72 * pi / 180)
+A <- c(0, h); B <- c(-1, 0); C <- c(1, 0); D <- B + 2 * c(cos(36 * pi / 180), sin(36 * pi / 180))
+plot(NA, xlim = c(-1.4, 1.4), ylim = c(-0.3, h + 0.3), asp = 1, axes = FALSE, xlab = "", ylab = "")
+polygon(c(A[1], B[1], C[1]), c(A[2], B[2], C[2]), lwd = 2)
+segments(B[1], B[2], D[1], D[2], lwd = 2)
+points(rbind(A, B, C, D), pch = 19, cex = 0.7)
+text(A[1], A[2] + 0.18, "A", font = 2); text(B[1] - 0.15, B[2] - 0.1, "B", font = 2)
+text(C[1] + 0.15, C[2] - 0.1, "C", font = 2); text(D[1] + 0.18, D[2] + 0.02, "D", font = 2)
+tick <- function(P, Q, size = 0.09) {          # one tick mark across the middle of segment PQ
+  m <- (P + Q) / 2; d <- (Q - P) / sqrt(sum((Q - P)^2)); n <- c(-d[2], d[1])
+  segments(m[1] - size * n[1], m[2] - size * n[2], m[1] + size * n[1], m[2] + size * n[2], lwd = 1.5)
+}
+tick(A, D); tick(B, D); tick(B, C)
+```
+
+Find the measure of each angle listed in the box. (Hint: call $\angle A = x$, and write the other angles in terms of $x$.)
+
+*Fun fact: this triangle hides the golden ratio. It shows up in every regular pentagon.*
+
+\vfill
+
+\begin{flushright}
+\fbox{\renewcommand{\arraystretch}{1.9}\begin{tabular}{r@{\ }l@{\qquad}r@{\ }l}
+\multicolumn{4}{l}{\textbf{Answers}} \\
+$\angle A =$ & \ansblank & $\angle C =$ & \ansblank \\
+$\angle ABD =$ & \ansblank & $\angle ADB =$ & \ansblank \\
+$\angle DBC =$ & \ansblank & $\angle BDC =$ & \ansblank
+\end{tabular}}
+\end{flushright}
