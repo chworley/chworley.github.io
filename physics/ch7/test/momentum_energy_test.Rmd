@@ -169,7 +169,7 @@ stick_after  <- paste0(obj(5.5, 0, s_mA, "A", S = S_s, K = K_s), obj(5.5 + S_s *
 ```
 
 \begin{center}
-{\LARGE\textbf{Momentum and Energy PRACTICE Test}}\quad{\small (version `r version`)}
+{\LARGE\textbf{Momentum and Energy Test}}\quad{\small (version `r version`)}
 \end{center}
 
 \vspace{4pt}
@@ -510,49 +510,4 @@ Power (circle one): \quad Maya had more \qquad Leo had more \qquad they had the 
 `r gap(2.4)`
 Time $=$ \makebox[4cm]{\hrulefill}
 
-\newpage
 
-## `r qnum[7]`. Multiple choice
-
-Circle the best answer.
-
-\vspace{6pt}
-**(a)** A bat touches a baseball for 0.002 s. Which tool finds the force of the bat on the ball?
-
-\quad A.\ impulse \qquad B.\ work and energy \qquad C.\ power \qquad D.\ total momentum before = after `r a("A")`
-
-\vspace{10pt}
-**(b)** A bike skids 4 m to a stop. Which tool finds the friction force on the bike?
-
-\quad A.\ impulse \qquad B.\ work and energy \qquad C.\ power \qquad D.\ total momentum before = after `r a("B")`
-
-\vspace{10pt}
-**(c)** Two skaters, 50 kg and 60 kg, stand still on ice and push off each other. What is their total momentum after they push?
-
-\quad A.\ $-110$ kg$\cdot$m/s \qquad B.\ 0 kg$\cdot$m/s \qquad C.\ 10 kg$\cdot$m/s \qquad D.\ 110 kg$\cdot$m/s `r a("B")`
-
-\vspace{10pt}
-**(d)** A ball rolls West with a velocity of $-4$ m/s. Its kinetic energy is:
-
-\quad A.\ negative \qquad B.\ zero \qquad C.\ positive \qquad D.\ impossible to tell `r a("C")`
-
-\vspace{10pt}
-**(e)** A cart's speed is cut in half. Its kinetic energy becomes:
-
-\quad A.\ $\frac{1}{4}$ as big \qquad B.\ $\frac{1}{2}$ as big \qquad C.\ the same \qquad D.\ 2 times as big `r a("A")`
-
-\vspace{10pt}
-**(f)** Two carts collide and stick together. Which statement is true?
-
-\quad A.\ Momentum and kinetic energy both stay the same.
-
-\quad B.\ Momentum stays the same; some kinetic energy turns into heat and sound.
-
-\quad C.\ Kinetic energy stays the same; some momentum is lost.
-
-\quad D.\ Momentum and kinetic energy are both lost. `r a("B")`
-
-\vspace{10pt}
-**(g)** Power is measured in:
-
-\quad A.\ joules \qquad B.\ newtons \qquad C.\ newton-seconds \qquad D.\ watts `r a("D")`

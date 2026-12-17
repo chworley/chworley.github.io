@@ -1,0 +1,601 @@
+---
+output:
+  pdf_document:
+    latex_engine: pdflatex
+geometry: margin=0.7in
+fontsize: 12pt
+params:
+  key: false
+  version: 1
+  include_reversal: true
+  include_mc: true
+header-includes:
+  - \usepackage{tikz}
+  - \usetikzlibrary{arrows.meta}
+  - \usepackage{array}
+  - \usepackage[table]{xcolor}
+  - \pagenumbering{gobble}
+  - \setlength{\parindent}{0pt}
+---
+
+```{r setup, include = FALSE}
+## Momentum and Energy Test (reference page, 6 problems, multiple choice; one problem per page).
+## Set include_reversal = FALSE to leave out "Pushing against a rolling cart" (the later problems renumber).
+## Set include_mc = FALSE to leave out the multiple-choice page (it is the same in every version).
+## Each version needs two knits (test, then key), e.g. for version 1:
+##   rmarkdown::render("momentum_energy_test.Rmd", params = list(version = 1), output_file = "momentum_energy_test_v1.pdf")
+##   rmarkdown::render("momentum_energy_test.Rmd", params = list(version = 1, key = TRUE), output_file = "momentum_energy_test_v1_key.pdf")
+## Version 1 (the practice test) uses the numbers below. Any other version number picks new numbers that pass
+## the same checks (whole-number answers, small numbers, every square root comes out even, and no number shows up
+## as two different quantities within a problem). + means East, - means West. Version 1 is checked too.
+version <- params$version
+big <- function(...) all(abs(c(...)) >= 2)               # no 0, 1, or -1 among these values
+is_whole <- function(x) abs(x - round(x)) < 1e-9
+## no number may stand for two different quantities in the same problem (signs ignored: +5 and -5 count as the same)
+distinct <- function(...) { x <- round(abs(c(...)), 6); length(unique(x)) == length(x) }
+## no wrong shortcut may land on the right answer (e.g. adding the two velocities)
+no_shortcut_s <- function(vA, vB, vf) vf != vA + vB && !(vf %in% c(vA, vB, -vA, -vB))
+
+## one check per problem, used both to pick random numbers and to test version 1
+## two pushes: the same force pushes for s seconds, or over s meters (same number on purpose, so the impulse
+## and the work also share a number); everything else must differ
+ok_two <- function(m, v1, F, s) {
+  J <- F * s; dva <- J / m; v2a <- v1 + dva; KE1 <- m * v1^2 / 2; KE2 <- KE1 + J; v2b <- sqrt(2 * KE2 / m)
+  dvb <- v2b - v1; dt <- m * dvb / F
+  is_whole(dva) && is_whole(KE1) && is_whole(v2b) && is_whole(2 * dt) && v2a <= 30 && J <= 300 &&
+    distinct(m, v1, F, s, J, dva, v2a, KE1, KE2, v2b, dvb, dt)
+}
+ok_impulse <- function(m, vi, F, dt) {
+  J <- -F * dt; dv <- J / m; vf <- vi + dv
+  is_whole(dv) && vf <= -2 && vf >= -10 && distinct(m, vi, F, dt, J, dv, vf)
+}
+ok_sticky <- function(mA, vA, mB, vB) {
+  pA <- mA * vA; pB <- mB * vB; P <- pA + pB; M <- mA + mB; vf <- P / M
+  vA > vB && is_whole(vf) && big(vf, P) && no_shortcut_s(vA, vB, vf) && distinct(mA, mB, vA, vB, pA, pB, P, M, vf)
+}
+ok_arrow <- function(m, F, d, vh) {
+  E <- F * d; v0 <- sqrt(E / (m / 2)); w <- m * 10; H <- E / w; h <- (v0^2 - vh^2) / 20; PEh <- w * h; KEh <- E - PEh
+  is_whole(F) && F <= 300 && is_whole(v0) && vh < v0 && is_whole(h) && is_whole(PEh) && is_whole(KEh) && KEh > 0 &&
+    distinct(m, F, d, w, E, v0, h, PEh, KEh, vh, H)
+}
+ok_stop <- function(m, v, F) {
+  KE <- m * v^2 / 2; d <- KE / F
+  is_whole(2 * d) && d >= 2 && d <= 20 && distinct(m, v, F, KE, d, 3 * v, 9 * KE, 9 * d)
+}
+ok_stairs <- function(W, h, t1, t2, P3) {
+  work <- W * h
+  t2 > t1 && is_whole(work / t1) && is_whole(work / t2) && is_whole(work / P3) && work / P3 <= 60 &&
+    distinct(W, h, t1, t2, P3, work, work / t1, work / t2, work / P3)
+}
+
+if (version == 1) {
+  ## Two pushes: for t_s seconds, or over t_s meters
+  t_m <- 10;    t_v1 <- 3;   t_F <- 20;   t_s <- 4
+  ## Reversal: a force pushes West on a cart rolling East
+  i_m <- 2;     i_vi <- 3;   i_F <- 5;    i_dt <- 4
+  ## Problem 2: carts stick together
+  s_mA <- 4;    s_vA <- 8;   s_mB <- 2;   s_vB <- -7
+  ## Problem 3: arrow shot straight up (b_vh = its speed at the middle height)
+  b_m <- 0.04;  b_F <- 64;   b_d <- 0.5;  b_vh <- 20
+  ## Problem 4: stopping a bike
+  k_m <- 50;    k_v <- 4;    k_F <- 200
+  ## Problem 5: climbing stairs (two students, then a motor)
+  w_W <- 600;   w_h <- 4;    w_t1 <- 6;   w_t2 <- 8;   w_P3 <- 100
+} else {
+  set.seed(version)
+  pick <- function(x) x[sample.int(length(x), 1L)]
+  ## Versions 1-3 were handed out as practice tests. From version 4 on, each problem may share at most ONE
+  ## answer (by size, ignoring the sign) with that problem's answers in versions 1-3, and the arrow and bike
+  ## draw from wider pools, since few sets pass every check. Versions 2 and 3 draw exactly as before, so
+  ## re-knitting them still gives the same tests. If you hand out another version, add its answers here.
+  fresh <- version >= 4
+  used <- list(
+    two    = c(80, 8, 11, 45, 125, 5, 1,  40, 20, 23, 9, 49, 7, 0.5,  120, 12, 17, 245),
+    impulse = c(20, 10, 7,  30, 15, 9,  18, 4),
+    sticky = c(32, 14, 18, 6, 3,  12, 40, 28, 7, 4,  30, 2, 9),
+    arrow  = c(32, 40, 24, 8, 20, 80,  36, 60, 27, 9, 30, 180,  9, 30, 8, 1, 10, 45),
+    bike   = c(400, 2, 3600, 18,  500, 2.5, 4500, 22.5,  10, 90),
+    stairs = c(2400, 400, 300, 24,  2100, 525, 210, 42,  2600, 325, 260, 52))
+  new_enough <- function(ans, key) !fresh || sum(round(abs(ans), 4) %in% used[[key]]) <= 1
+  repeat {                                                 # two pushes: both final speeds whole; push time whole or .5
+    t_m <- pick(2:12); t_v1 <- pick(1:5); t_F <- pick(5:60); t_s <- pick(2:8)
+    if (ok_two(t_m, t_v1, t_F, t_s)) {
+      J <- t_F * t_s; KE1 <- t_m * t_v1^2 / 2; v2b <- sqrt(2 * (KE1 + J) / t_m)
+      if (new_enough(c(J, J / t_m, t_v1 + J / t_m, KE1, KE1 + J, v2b, t_m * (v2b - t_v1) / t_F), "two")) break
+    }
+  }
+  repeat {                                                 # impulse: the cart ends up rolling West
+    i_m <- pick(2:5); i_vi <- pick(2:6); i_F <- pick(c(2, 3, 4, 5, 6, 8, 10)); i_dt <- pick(2:5)
+    if (ok_impulse(i_m, i_vi, i_F, i_dt)) {
+      J <- -i_F * i_dt
+      if (new_enough(c(J, J / i_m, i_vi + J / i_m), "impulse")) break
+    }
+  }
+  repeat {                                                 # sticky: they approach; vf is a whole number
+    s_mA <- pick(2:6); s_mB <- pick(2:6); s_vA <- pick(2:8); s_vB <- -pick(2:8)
+    if (ok_sticky(s_mA, s_vA, s_mB, s_vB)) {
+      P <- s_mA * s_vA + s_mB * s_vB
+      if (new_enough(c(s_mA * s_vA, s_mB * s_vB, P, s_mA + s_mB, P / (s_mA + s_mB)), "sticky")) break
+    }
+  }
+  repeat {                                                 # arrow: whole-number force; middle-height speed a multiple of 10
+    b_m <- pick(c(0.02, 0.04)); v0 <- pick(if (fresh) c(30, 40, 50, 60, 70) else c(30, 40, 50, 60)); b_d <- pick(c(0.4, 0.5, 0.6))
+    b_F <- b_m * v0^2 / 2 / b_d; b_vh <- pick(seq(10, v0 - 10, by = 10))
+    if (ok_arrow(b_m, b_F, b_d, b_vh)) {
+      E <- b_F * b_d; PEh <- b_m * 10 * (v0^2 - b_vh^2) / 20
+      if (new_enough(c(E, v0, PEh, E - PEh, b_vh, v0^2 / 20), "arrow")) break
+    }
+  }
+  repeat {                                                 # stopping: distance is a whole number (or ends in .5)
+    if (fresh) {
+      k_m <- pick(seq(30, 70, by = 10)); k_v <- pick(2:6); k_F <- pick(c(40, 50, 60, 75, 80, 100, 120, 150, 200, 250))
+    } else {
+      k_m <- pick(c(40, 50, 60)); k_v <- pick(2:5); k_F <- pick(c(50, 100, 200))
+    }
+    KEk <- k_m * k_v^2 / 2
+    if (ok_stop(k_m, k_v, k_F) && !(fresh && KEk > 600) &&
+        new_enough(c(KEk, KEk / k_F, 9 * KEk, 9 * KEk / k_F), "bike")) break
+  }
+  repeat {                                                 # stairs: whole-number powers and motor time
+    w_W <- pick(seq(400, 700, by = 50)); w_h <- pick(3:5); w_t1 <- pick(4:8); w_t2 <- pick(5:10); w_P3 <- pick(c(50, 100, 200))
+    if (ok_stairs(w_W, w_h, w_t1, w_t2, w_P3)) {
+      W <- w_W * w_h
+      if (new_enough(c(W, W / w_t1, W / w_t2, W / w_P3), "stairs")) break
+    }
+  }
+}
+
+## ---- every version, including version 1, must pass every check ----
+stopifnot(ok_two(t_m, t_v1, t_F, t_s), ok_impulse(i_m, i_vi, i_F, i_dt), ok_sticky(s_mA, s_vA, s_mB, s_vB), ok_arrow(b_m, b_F, b_d, b_vh),
+          ok_stop(k_m, k_v, k_F), ok_stairs(w_W, w_h, w_t1, w_t2, w_P3))
+
+## ---- answers ----
+t_J <- t_F * t_s; t_dva <- t_J / t_m; t_v2a <- t_v1 + t_dva; t_half <- t_m / 2; t_KE1 <- t_half * t_v1^2; t_KE2 <- t_KE1 + t_J
+t_v2b <- sqrt(t_KE2 / t_half); t_dvb <- t_v2b - t_v1; t_dt <- t_m * t_dvb / t_F
+i_J <- -i_F * i_dt; i_dv <- i_J / i_m; i_vf <- i_vi + i_dv
+s_pA <- s_mA * s_vA; s_pB <- s_mB * s_vB; s_P <- s_pA + s_pB; s_M <- s_mA + s_mB; s_vf <- s_P / s_M
+b_E <- b_F * b_d; b_half <- b_m / 2; b_v0 <- sqrt(b_E / b_half); b_w <- b_m * 10; b_H <- b_E / b_w
+b_h <- (b_v0^2 - b_vh^2) / 20; b_PEh <- b_w * b_h; b_KEh <- b_E - b_PEh
+k_KE <- k_m * k_v^2 / 2; k_d <- k_KE / k_F; k_v3 <- 3 * k_v; k_KE3 <- 9 * k_KE; k_d3 <- 9 * k_d
+w_work <- w_W * w_h; w_P1 <- w_work / w_t1; w_P2 <- w_work / w_t2; w_t3 <- w_work / w_P3
+
+## ---- problem numbers: the reversal problem is optional, so later problems renumber ----
+inc <- isTRUE(params$include_reversal)
+qnum <- cumsum(c(1, inc, 1, 1, 1, 1, 1))   # two pushes, reversal, sticky, arrow, bike, stairs, multiple choice
+## raw LaTeX (pandoc's {=latex} syntax) so pandoc passes \iffalse ... \fi through untouched
+hide_start <- if (inc) "" else "`\\iffalse`{=latex}"
+hide_end   <- if (inc) "" else "`\\fi`{=latex}"
+inc_mc <- isTRUE(params$include_mc)
+mc_start <- if (inc_mc) "" else "`\\iffalse`{=latex}"
+mc_end   <- if (inc_mc) "" else "`\\fi`{=latex}"
+
+## ---- helpers ----
+fmt <- function(x) format(round(x, 6), scientific = FALSE, drop0trailing = TRUE, trim = TRUE)
+sg  <- function(x) if (x > 0) paste0("+", fmt(x)) else if (x < 0) paste0("$-$", fmt(-x)) else "0"
+dirn <- function(x) if (x > 0) "East" else "West"
+a   <- function(x) if (isTRUE(params$key)) paste0("\\textcolor{red}{\\textbf{", x, "}}") else ""
+gap <- function(cm, lines = 1) sprintf("\\vspace{%.1fcm}", if (isTRUE(params$key)) cm - 0.8 * lines else cm)
+spd <- function(x) paste0(fmt(abs(x)), " m/s ", dirn(x))
+
+## TikZ before/after diagram for the sticky collision. Sizes are relative, so any numbers fit:
+## the heaviest object gets the biggest block, and the fastest velocity gets the longest arrow.
+BLOCK <- 1.7   # cm: side of the heaviest block
+ARROW <- 2.6   # cm: length of the fastest arrow
+S_s <- BLOCK / sqrt(max(s_mA, s_mB));  K_s <- ARROW / max(abs(c(s_vA, s_vB)))
+obj <- function(x, y, m, name, v = NULL, unknown = FALSE, S, K) {
+  d <- S * sqrt(m)
+  out <- sprintf("\\draw[thick, fill=gray!15] (%.2f,%.2f) rectangle (%.2f,%.2f);\n\\node[align=center] at (%.2f,%.2f) {\\small\\textbf{%s}\\\\[-2pt]\\scriptsize %s kg};\n",
+                 x, y, x + d, y + d, x + d / 2, y + d / 2, name, fmt(m))
+  if (unknown) {
+    out <- paste0(out, sprintf("\\node[above] at (%.2f,%.2f) {\\large\\textbf{?}};\n", x + d / 2, y + d))
+  } else if (!is.null(v) && v != 0) {
+    x1 <- if (v > 0) x + d + 0.3 else x - 0.3
+    x2 <- x1 + K * v
+    out <- paste0(out, sprintf("\\draw[-{Stealth[length=3mm]}, line width=1.4pt] (%.2f,%.2f) -- (%.2f,%.2f);\n\\node[anchor=%s, inner sep=1pt] at (%.2f,%.2f) {\\small %s m/s};\n",
+                               x1, y + d / 2, x2, y + d / 2, if (v > 0) "south west" else "south east", x1, y + d / 2 + 0.12, fmt(abs(v))))
+  }
+  out
+}
+row <- function(y, label, body) {
+  paste0(sprintf("\\node[anchor=west] at (0,%.2f) {\\textbf{%s}};\n\\draw[thick] (0,%.2f) -- (15,%.2f);\n", y + 2.1, label, y, y), body)
+}
+scene <- function(before, after) {
+  paste0("\\begin{center}\\begin{tikzpicture}\n", row(3.2, "Before", before), row(0, "After", after), "\\end{tikzpicture}\\end{center}")
+}
+stick_before <- paste0(obj(1.5, 3.2, s_mA, "A", s_vA, S = S_s, K = K_s), obj(10.0, 3.2, s_mB, "B", s_vB, S = S_s, K = K_s))
+stick_after  <- paste0(obj(5.5, 0, s_mA, "A", S = S_s, K = K_s), obj(5.5 + S_s * sqrt(s_mA), 0, s_mB, "B", S = S_s, K = K_s),
+                       sprintf("\\node[above] at (%.2f,%.2f) {\\large\\textbf{?}};\n", 5.5 + (S_s * sqrt(s_mA) + S_s * sqrt(s_mB)) / 2, S_s * sqrt(max(s_mA, s_mB))))
+```
+
+\begin{center}
+{\LARGE\textbf{Momentum and Energy Test}}\quad{\small (version `r version`)}
+\end{center}
+
+\vspace{4pt}
+Name: \makebox[7cm]{\hrulefill} \hfill Date: \makebox[3.5cm]{\hrulefill}
+
+\vspace{8pt}
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\centering\large\textbf{Sign convention:} \quad + means East, \quad $-$ means West \qquad\quad $g = 10$ m/s$^2$}}
+\end{center}
+
+\vspace{4pt}
+\textbf{\large Variables and units}
+
+\vspace{3pt}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|>{\centering\arraybackslash}p{2.0cm}|p{7.6cm}|p{4.4cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Symbol} & \textbf{Quantity} & \textbf{SI unit} \\ \hline
+$m$ & mass & kg \\ \hline
+$v_i$, $v_f$ & initial velocity (before), final velocity (after) & m/s \\ \hline
+$v_{Ai}$, $v_{Bf}$, \ldots & velocity of object A before, velocity of object B after, \ldots & m/s \\ \hline
+$\Delta v$ & change in velocity & m/s \\ \hline
+$F$ & force & N \\ \hline
+$\Delta t$ & time a force acts & s \\ \hline
+$d$ & distance & m \\ \hline
+$p$ & momentum & kg$\cdot$m/s \\ \hline
+$F \cdot \Delta t$ & impulse & N$\cdot$s (same as kg$\cdot$m/s) \\ \hline
+ & work, energy (KE, PE), heat & J (joule) \\ \hline
+ & power & W (watt, same as J/s) \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{6pt}
+\textbf{\large Formulas}
+
+\vspace{3pt}
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|p{7.3cm}|p{7.2cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Formula} & \textbf{In words} \\ \hline
+$p = m \cdot v$ & Momentum is mass times velocity. \\ \hline
+$\Delta v = v_f - v_i$ & Change in velocity is final minus initial. \\ \hline
+$F \cdot \Delta t = m \cdot \Delta v$ & Impulse equals mass times change in velocity. \\ \hline
+$m_A v_{Ai} + m_B v_{Bi} = m_A v_{Af} + m_B v_{Bf}$ & Total momentum before equals total momentum after. \\ \hline
+$m_A v_{Ai} + m_B v_{Bi} = (m_A + m_B)\, v_f$ & If A and B stick together, they share one final velocity, $v_f$. \\ \hline
+work $= F \cdot d$ & Work is force times distance. \\ \hline
+KE $= \frac{1}{2}\, m\, v^2$ & Kinetic energy (energy of motion). \\ \hline
+weight $= m \cdot g$ \quad PE $=$ weight $\times$ height & Gravitational potential energy (energy from height). \\ \hline
+elastic PE $=$ average force $\times$ distance & Energy stored by stretching or bending (a bow, a spring). \\ \hline
+heat $=$ friction force $\times$ distance & Energy that friction turns into heat. \\ \hline
+power $=$ energy $\div$ time & Power is how fast energy is used or delivered. \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{4pt}
+\begin{center}\textbf{Energy changes form, but the total always stays the same (counting heat).}\end{center}
+
+\newpage
+
+## `r qnum[1]`. Pushing for seconds or for meters
+
+A `r fmt(t_m)` kg cart is initially rolling East at `r fmt(t_v1)` m/s. A `r fmt(t_F)` N force pushes it East, in the direction it's already moving. Find the cart's final speed in two different cases. Include units.
+
+\begin{center}\begin{tikzpicture}
+\draw[thick, fill=gray!15] (5.0,0) rectangle (7.4,1.1);
+\node at (6.2,0.55) {\small cart, `r fmt(t_m)` kg};
+\draw[thick] (5.5,-0.12) circle (0.12); \draw[thick] (6.9,-0.12) circle (0.12);
+\draw[-{Stealth[length=3mm]}, line width=1.4pt] (7.7,0.55) -- (9.4,0.55) node[midway, above] {\small `r fmt(t_v1)` m/s};
+\draw[-{Stealth[length=3mm]}, line width=1.4pt, dashed] (2.4,0.55) -- (4.7,0.55) node[midway, above] {\small push, `r fmt(t_F)` N};
+\draw[thick] (0,-0.24) -- (12,-0.24);
+\draw[-{Stealth[length=2.5mm]}, thin] (10.6,-0.7) -- (11.8,-0.7) node[right] {\small East};
+\end{tikzpicture}\end{center}
+
+**(a)** The force pushes for **`r fmt(t_s)` seconds**. A force acting for a time gives an impulse, $F \cdot \Delta t = m \cdot \Delta v$.
+
+\vspace{4pt}
+`r a(paste0("impulse $= ", fmt(t_F), " \\times ", fmt(t_s), " = ", fmt(t_J), "$ N$\\cdot$s; $\\Delta v = ", fmt(t_J), " \\div ", fmt(t_m), " = ", fmt(t_dva), "$ m/s; final speed $= ", fmt(t_v1), " + ", fmt(t_dva), " = ", fmt(t_v2a), "$ m/s"))`
+
+`r gap(2.6)`
+Impulse $=$ \makebox[2.6cm]{\hrulefill} \quad $\Delta v =$ \makebox[2.6cm]{\hrulefill} \quad Final speed $=$ \makebox[2.6cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(b)** Start over: the cart is rolling at `r fmt(t_v1)` m/s again. This time the force pushes over **`r fmt(t_s)` meters**. A force acting over a distance does work, and the work adds to the cart's kinetic energy: KE after $=$ KE before $+$ work.
+
+\vspace{4pt}
+`r a(paste0("KE before $= \\frac{1}{2} \\times ", fmt(t_m), " \\times ", fmt(t_v1), "^2 = ", fmt(t_KE1), "$ J; work $= ", fmt(t_F), " \\times ", fmt(t_s), " = ", fmt(t_J), "$ J; KE after $= ", fmt(t_KE1), " + ", fmt(t_J), " = ", fmt(t_KE2), "$ J"))`
+
+`r a(paste0("$", fmt(t_half), " \\times v^2 = ", fmt(t_KE2), "$, $v^2 = ", fmt(t_v2b^2), "$, final speed $= ", fmt(t_v2b), "$ m/s"))`
+
+`r gap(3.2, 2)`
+KE before $=$ \makebox[2.6cm]{\hrulefill} \quad Work $=$ \makebox[2.6cm]{\hrulefill} \quad KE after $=$ \makebox[2.6cm]{\hrulefill}
+
+\vspace{0.4cm}
+Final speed $=$ \makebox[2.6cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(c)** The push over `r fmt(t_s)` meters gave a smaller final speed than the push for `r fmt(t_s)` seconds, so it must have lasted a shorter time. Use $F \cdot \Delta t = m \cdot \Delta v$ with your answer to (b) to find how long it lasted.
+
+\vspace{4pt}
+`r a(paste0("$\\Delta v = ", fmt(t_v2b), " - ", fmt(t_v1), " = ", fmt(t_dvb), "$ m/s; $", fmt(t_F), " \\times \\Delta t = ", fmt(t_m), " \\times ", fmt(t_dvb), " = ", fmt(t_m * t_dvb), "$, so $\\Delta t = ", fmt(t_dt), "$ s"))`
+
+`r gap(2.4)`
+$\Delta t =$ \makebox[3cm]{\hrulefill}
+
+\newpage
+
+`r hide_start`
+
+## `r qnum[2]`. Pushing against a rolling cart
+
+A `r fmt(i_m)` kg cart is initially rolling East at `r fmt(i_vi)` m/s. A force of `r fmt(i_F)` N pushes West on the cart for `r fmt(i_dt)` s.
+
+\begin{center}\begin{tikzpicture}
+\draw[thick, fill=gray!15] (5.0,0) rectangle (7.4,1.1);
+\node at (6.2,0.55) {\small cart, `r fmt(i_m)` kg};
+\draw[thick] (5.5,-0.12) circle (0.12); \draw[thick] (6.9,-0.12) circle (0.12);
+\draw[-{Stealth[length=3mm]}, line width=1.4pt] (7.7,0.55) -- (10.0,0.55) node[midway, above] {\small `r fmt(i_vi)` m/s};
+\draw[-{Stealth[length=3mm]}, line width=1.4pt, dashed] (4.7,0.55) -- (2.2,0.55) node[midway, above] {\small push West, `r fmt(i_F)` N};
+\draw[thick] (0,-0.24) -- (12,-0.24);
+\draw[-{Stealth[length=2.5mm]}, thin] (10.6,-0.7) -- (11.8,-0.7) node[right] {\small East};
+\end{tikzpicture}\end{center}
+
+Write each answer with its sign (+ for East, $-$ for West) and its **units**.
+
+**(a)** Find the impulse on the cart.
+
+\vspace{4pt}
+`r a(paste0("$F \\cdot \\Delta t = $ ", sg(-i_F), " $\\times$ ", fmt(i_dt), " $=$ ", sg(i_J), " N$\\cdot$s"))`
+
+`r gap(3.0)`
+Impulse $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(b)** Find the cart's change in velocity, $\Delta v$.
+
+\vspace{4pt}
+`r a(paste0("$\\Delta v = $ ", sg(i_J), " $\\div$ ", fmt(i_m), " $=$ ", sg(i_dv), " m/s"))`
+
+`r gap(3.0)`
+$\Delta v =$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(c)** Find the cart's final velocity, $v_f$. Then give its speed and direction.
+
+\vspace{4pt}
+`r a(paste0("$v_f = v_i + \\Delta v = $ ", sg(i_vi), " $+$ (", sg(i_dv), ") $=$ ", sg(i_vf), " m/s"))`
+
+`r gap(3.0)`
+$v_f =$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.6cm}
+Speed: \makebox[2.5cm]{\hrulefill} m/s \qquad Direction (East or West): \makebox[3cm]{\hrulefill} `r a(spd(i_vf))`
+
+\newpage
+
+`r hide_end`
+
+## `r qnum[3]`. Carts that stick together
+
+Cart A (`r fmt(s_mA)` kg) rolls East at `r fmt(abs(s_vA))` m/s. Cart B (`r fmt(s_mB)` kg) rolls West at `r fmt(abs(s_vB))` m/s. They collide and stick together.
+
+`r scene(stick_before, stick_after)`
+
+Write each velocity and momentum with its sign (+ for East, $-$ for West).
+
+**(a)** Fill in the table. Use total momentum before = total momentum after to find the velocity of the carts stuck together.
+
+\vspace{4pt}
+\begin{center}
+\renewcommand{\arraystretch}{2.0}
+\begin{tabular}{|p{5.9cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.8cm}|>{\centering\arraybackslash}p{3.2cm}|}
+\hline
+\rowcolor{gray!20} & \textbf{mass} (kg) & \textbf{velocity} (m/s) & \textbf{momentum} (kg$\cdot$m/s) \\ \hline
+Cart A (before) & `r a(fmt(s_mA))` & `r a(sg(s_vA))` & `r a(sg(s_pA))` \\ \hline
+Cart B (before) & `r a(fmt(s_mB))` & `r a(sg(s_vB))` & `r a(sg(s_pB))` \\ \hline
+A and B stuck together (after) & `r a(fmt(s_M))` & `r a(sg(s_vf))` & `r a(sg(s_P))` \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{2pt}
+Show your work for the velocity of the carts stuck together:
+
+\vspace{4pt}
+`r a(paste0("total momentum $= $ ", sg(s_pA), " $+$ (", sg(s_pB), ") $=$ ", sg(s_P), " kg$\\cdot$m/s; $v_f = $ ", sg(s_P), " $\\div$ ", fmt(s_M), " $=$ ", sg(s_vf), " m/s"))`
+
+`r gap(3.6)`
+**(b)** Give the carts' speed and direction after the collision.
+
+\vspace{4pt}
+Speed: \makebox[2.5cm]{\hrulefill} m/s \qquad Direction (East or West): \makebox[3cm]{\hrulefill} `r a(spd(s_vf))`
+
+\newpage
+
+## `r qnum[4]`. An arrow shot straight up
+
+An archer draws a bow back `r fmt(b_d)` m with an average force of `r fmt(b_F)` N. She shoots a `r fmt(b_m)` kg arrow straight up. The arrow's weight is `r fmt(b_w)` N. Assume no air resistance. Include units.
+
+**(a)** Find the energy stored in the bow. This all becomes the arrow's kinetic energy at launch.
+
+\vspace{4pt}
+`r a(paste0("elastic PE $= ", fmt(b_F), " \\times ", fmt(b_d), " = ", fmt(b_E), "$ J"))`
+
+`r gap(1.6)`
+Energy $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.4cm}
+**(b)** Find the arrow's launch speed.
+
+\vspace{4pt}
+`r a(paste0("$\\frac{1}{2} \\times ", fmt(b_m), " = ", fmt(b_half), "$, so $", fmt(b_half), " \\times v^2 = ", fmt(b_E), "$, $v^2 = ", fmt(b_v0^2), "$, $v = ", fmt(b_v0), "$ m/s"))`
+
+`r gap(2.2)`
+Launch speed $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.4cm}
+**(c)** Fill in the table. The total energy stays the same the whole way up.
+
+\vspace{4pt}
+\begin{center}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{|p{4.6cm}|>{\centering\arraybackslash}p{3.0cm}|>{\centering\arraybackslash}p{3.0cm}|>{\centering\arraybackslash}p{3.0cm}|}
+\hline
+\rowcolor{gray!20}\textbf{Height} & \textbf{PE} (J) & \textbf{KE} (J) & \textbf{Total} (J) \\ \hline
+0 m (launch) & `r a("0")` & `r a(fmt(b_E))` & `r a(fmt(b_E))` \\ \hline
+`r fmt(b_h)` m & `r a(fmt(b_PEh))` & `r a(fmt(b_KEh))` & `r a(fmt(b_E))` \\ \hline
+the highest point & `r a(fmt(b_E))` & `r a("0")` & `r a(fmt(b_E))` \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{2pt}
+`r a(paste0("PE at ", fmt(b_h), " m $= ", fmt(b_w), " \\times ", fmt(b_h), " = ", fmt(b_PEh), "$ J; KE $= ", fmt(b_E), " - ", fmt(b_PEh), " = ", fmt(b_KEh), "$ J"))`
+
+`r gap(1.4)`
+**(d)** Find the arrow's speed at `r fmt(b_h)` m.
+
+\vspace{4pt}
+`r a(paste0("$", fmt(b_half), " \\times v^2 = ", fmt(b_KEh), "$, $v^2 = ", fmt(b_vh^2), "$, $v = ", fmt(b_vh), "$ m/s"))`
+
+`r gap(1.8)`
+Speed $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.4cm}
+**(e)** How high does the arrow go?
+
+\vspace{4pt}
+`r a(paste0("At the top, all ", fmt(b_E), " J is PE: height $= ", fmt(b_E), " \\div ", fmt(b_w), " = ", fmt(b_H), "$ m"))`
+
+`r gap(1.5)`
+Height $=$ \makebox[4cm]{\hrulefill}
+
+\newpage
+
+## `r qnum[5]`. Stopping a bike
+
+A kid on a bike (`r fmt(k_m)` kg, kid and bike together) rides at `r fmt(k_v)` m/s. The brakes push back with a force of `r fmt(k_F)` N. To stop, the brakes must take away all of the bike's kinetic energy:
+$$\text{braking force} \times \text{stopping distance} = \tfrac{1}{2}\, m\, v^2$$
+
+Include units.
+
+**(a)** Find the kinetic energy of the kid and bike.
+
+\vspace{4pt}
+`r a(paste0("KE $= \\frac{1}{2} \\times ", fmt(k_m), " \\times ", fmt(k_v), "^2 = ", fmt(k_KE), "$ J"))`
+
+`r gap(2.6)`
+KE $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(b)** Find the stopping distance.
+
+\vspace{4pt}
+`r a(paste0("distance $= ", fmt(k_KE), " \\div ", fmt(k_F), " = ", fmt(k_d), "$ m"))`
+
+`r gap(2.6)`
+Stopping distance $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(c)** When the bike stops, where does its kinetic energy go?
+
+\vspace{4pt}
+`r a("It turns into heat in the brakes (and wheels).")`
+
+`r gap(1.4)`
+**(d)** The same kid, with the same brakes, rides three times as fast: `r fmt(k_v3)` m/s. Find the new stopping distance. How many times as far is it?
+
+\vspace{4pt}
+`r a(paste0("KE $= \\frac{1}{2} \\times ", fmt(k_m), " \\times ", fmt(k_v3), "^2 = ", fmt(k_KE3), "$ J; distance $= ", fmt(k_KE3), " \\div ", fmt(k_F), " = ", fmt(k_d3), "$ m, which is 9 times as far (3 squared)"))`
+
+`r gap(3.6)`
+Stopping distance $=$ \makebox[3.5cm]{\hrulefill} \qquad \makebox[2cm]{\hrulefill} times as far
+
+\newpage
+
+## `r qnum[6]`. Climbing stairs
+
+Maya weighs `r fmt(w_W)` N. She climbs a flight of stairs that rises `r fmt(w_h)` m in `r fmt(w_t1)` s. Include units.
+
+**(a)** Find the work Maya does lifting herself up the stairs.
+
+\vspace{4pt}
+`r a(paste0("work $= ", fmt(w_W), " \\times ", fmt(w_h), " = ", fmt(w_work), "$ J"))`
+
+`r gap(2.4)`
+Work $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(b)** Find Maya's power.
+
+\vspace{4pt}
+`r a(paste0("power $= ", fmt(w_work), " \\div ", fmt(w_t1), " = ", fmt(w_P1), "$ W"))`
+
+`r gap(2.4)`
+Power $=$ \makebox[4cm]{\hrulefill}
+
+\vspace{0.5cm}
+**(c)** Leo weighs the same as Maya. He climbs the same stairs in `r fmt(w_t2)` s. Find Leo's work and power. Then compare Maya and Leo.
+
+\vspace{4pt}
+`r a(paste0("work $= ", fmt(w_work), "$ J (the same); power $= ", fmt(w_work), " \\div ", fmt(w_t2), " = ", fmt(w_P2), "$ W. Circle: they did the same work; Maya had more power (she was faster)."))`
+
+`r gap(3.0)`
+Work $=$ \makebox[3cm]{\hrulefill} \qquad Power $=$ \makebox[3cm]{\hrulefill}
+
+\vspace{0.4cm}
+Work (circle one): \quad Maya did more \qquad Leo did more \qquad they did the same
+
+\vspace{0.3cm}
+Power (circle one): \quad Maya had more \qquad Leo had more \qquad they had the same
+
+\vspace{0.5cm}
+**(d)** A `r fmt(w_P3)` W motor does the same amount of work. How long does it take?
+
+\vspace{4pt}
+`r a(paste0("time $= ", fmt(w_work), " \\div ", fmt(w_P3), " = ", fmt(w_t3), "$ s"))`
+
+`r gap(2.4)`
+Time $=$ \makebox[4cm]{\hrulefill}
+
+`r mc_start`
+
+\newpage
+
+## `r qnum[7]`. Multiple choice
+
+Circle the best answer.
+
+\vspace{6pt}
+**(a)** A bat touches a baseball for 0.002 s. Which tool finds the force of the bat on the ball?
+
+\quad A.\ impulse \qquad B.\ work and energy \qquad C.\ power \qquad D.\ total momentum before = after `r a("A")`
+
+\vspace{10pt}
+**(b)** A bike skids 4 m to a stop. Which tool finds the friction force on the bike?
+
+\quad A.\ impulse \qquad B.\ work and energy \qquad C.\ power \qquad D.\ total momentum before = after `r a("B")`
+
+\vspace{10pt}
+**(c)** Two skaters, 50 kg and 60 kg, stand still on ice and push off each other. What is their total momentum after they push?
+
+\quad A.\ $-110$ kg$\cdot$m/s \qquad B.\ 0 kg$\cdot$m/s \qquad C.\ 10 kg$\cdot$m/s \qquad D.\ 110 kg$\cdot$m/s `r a("B")`
+
+\vspace{10pt}
+**(d)** A ball rolls West with a velocity of $-4$ m/s. Its kinetic energy is:
+
+\quad A.\ negative \qquad B.\ zero \qquad C.\ positive \qquad D.\ impossible to tell `r a("C")`
+
+\vspace{10pt}
+**(e)** A cart's speed is cut in half. Its kinetic energy becomes:
+
+\quad A.\ $\frac{1}{4}$ as big \qquad B.\ $\frac{1}{2}$ as big \qquad C.\ the same \qquad D.\ 2 times as big `r a("A")`
+
+\vspace{10pt}
+**(f)** Two carts collide and stick together. Which statement is true?
+
+\quad A.\ Momentum and kinetic energy both stay the same.
+
+\quad B.\ Momentum stays the same; some kinetic energy turns into heat and sound.
+
+\quad C.\ Kinetic energy stays the same; some momentum is lost.
+
+\quad D.\ Momentum and kinetic energy are both lost. `r a("B")`
+
+\vspace{10pt}
+**(g)** Power is measured in:
+
+\quad A.\ joules \qquad B.\ newtons \qquad C.\ newton-seconds \qquad D.\ watts `r a("D")`
+
+`r mc_end`
